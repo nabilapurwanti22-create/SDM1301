@@ -1,528 +1,525 @@
-/* Dashboard SDM KPKNL Balikpapan
- * Hanya-baca: data dimuat dari data/pegawai.json yang dibuat oleh admin
- * (tools/perbarui-data.ps1 dari Excel "Profiling Pegawai KPKNL Balikpapan.xlsx").
- * Pengunjung tidak bisa mengunggah atau mengganti data dari halaman ini.
- * Dashboard mengecek ulang data/pegawai.json tiap 5 menit, jadi setelah file
- * baru di-commit ke GitHub tampilan ikut terbarui otomatis.
+/* Penghubung data untuk versi GitHub (hanya-baca).
+ * Data dibaca dari data/pegawai.json buatan admin (tools/perbarui-data.ps1) dan dicek ulang tiap 5 menit.
+ * Tidak ada fitur unggah: pengunjung tidak bisa mengganti data.
  */
 (function () {
-  "use strict";
-
-  const CONFIG = {
-    dataFile: "data/pegawai.json",
-    pollMs: 5 * 60 * 1000,
-    agendaMonths: 6,
-    soonDays: 90,
+  const BERKAS = 'data/pegawai.json', JEDA = 5 * 60 * 1000;
+  const sumber = {}, hitung = {}, hasil = {}, gambar = {};
+  let status = 'loading', cap = '', meta = null;
+  const data = (id) => {
+    if (status !== 'ok') return { status, data: [] };
+    if (hitung[id]) { if (!(id in hasil)) hasil[id] = hitung[id].fn(...hitung[id].inputs.map((i) => data(i).data)); return { status: 'ok', data: hasil[id] }; }
+    return id in sumber ? { status: 'ok', data: sumber[id] } : { status: 'missing', data: [] };
   };
-
-  /* ---------------- helpers ---------------- */
-  const $ = (s, el = document) => el.querySelector(s);
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const norm = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim().toLowerCase();
-  const clean = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
-  const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-  const BULAN_P = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-  const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
-  const DAY = 86400000;
-  const fmtDate = (d) => d ? `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}` : "—";
-  const fmtLong = (d) => d ? `${d.getDate()} ${BULAN_P[d.getMonth()]} ${d.getFullYear()}` : "—";
-  const pct = (a, b) => b ? Math.round((a / b) * 100) : 0;
-  const daysBetween = (a, b) => Math.round((b - a) / DAY);
-  const isoDate = (s) => { const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
-
-  function initials(name) {
-    const parts = clean(name).replace(/,.*$/, "").split(" ").filter((w) => /^[A-Za-z]/.test(w) && !/\.$/.test(w));
-    return ((parts[0] || "?")[0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
-  }
-  function shortName(name) {
-    const w = clean(name).replace(/\s*,.*$/, "").split(" ");
-    while (w.length > 1 && /\./.test(w[w.length - 1])) w.pop(); // buang gelar di belakang
-    return w.join(" ") || clean(name);
-  }
-  const unitShort = (u) => {
-    const s = clean(u);
-    if (/umum/i.test(s)) return "Umum";
-    if (/^kpknl/i.test(s)) return "KPKNL";
-    const words = s.replace(/^(seksi|subbagian|subbag|bagian)\s+/i, "").split(" ").filter((w) => !/^(dan|&|di)$/i.test(w));
-    return words.length <= 1 ? words.join("") : words.map((w) => w[0].toUpperCase()).join("");
+  const jalankan = (name) => document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => { if (gambar[name] && !el.closest('[hidden]')) gambar[name](el); });
+  const semua = () => Object.keys(gambar).forEach(jalankan);
+  const muat = async () => {
+    try {
+      const r = await fetch(BERKAS + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json(), baru = d.generated_at + ':' + d.rows.length, hari = new Date().toDateString();
+      if (cap === baru + hari) return;
+      cap = baru + hari; meta = d; sumber.pegawai = d.rows; sumber.surat_kgb = d.surat_kgb || []; status = 'ok';
+    } catch (e) { console.error(e); if (status !== 'ok') status = 'error'; }
+    Object.keys(hasil).forEach((k) => delete hasil[k]); semua();
   };
+  window.dash = { data, muat: () => { cap = ''; muat(); }, calc: (id, c) => { hitung[id] = c; }, draw: (name, fn) => { if (fn) gambar[name] = fn; jalankan(name); },
+    setLink: (id) => { if (location.hash !== '#' + id) history.pushState(null, '', '#' + id); } };
+  window.dash.draw('gh-sumber', (el) => {
+    el.textContent = meta ? 'Diperbarui ' + new Date(meta.generated_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) + ' oleh admin SDM'
+      : status === 'error' ? (location.protocol === 'file:' ? 'Buka lewat GitHub Pages, bukan langsung dari komputer' : 'Data gagal dimuat') : 'Memuat data…';
+  });
+  window.addEventListener('popstate', () => { if (window.SDV) window.SDV.buka(location.hash.slice(1) || 'ringkasan'); });
+  document.addEventListener('keydown', (e) => { if (e.key === '/' && !/INPUT|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); document.querySelector('.sd-global').focus(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) muat(); });
+  setInterval(() => { if (!document.hidden) muat(); }, JEDA);
+  muat();
+})();
 
-  /* ---------------- data JSON -> objek pegawai ---------------- */
-  function fromRow(r, idx) {
-    const kgb = isoDate(r.kgb_terakhir), kgbNext = isoDate(r.kgb_berikutnya);
-    const m = String(r.ultah || "").match(/^(\d{2})-(\d{2})$/);
-    // surat KGB (hanya-baca; dicentang admin di dashboard Claude). Siklus baru dibuka 6 bulan sebelum TMT.
-    const batas = today(); batas.setMonth(batas.getMonth() + CONFIG.agendaMonths);
-    const surat = kgbNext && kgbNext <= batas ? ["Belum dikirim", "st-soon"] : r.surat_dikirim ? ["✓ Terkirim " + fmtDate(isoDate(r.surat_dikirim)), "st-ok"] : ["Belum waktunya", ""];
-    return {
-      id: idx, nama: clean(r.nama), nip: clean(r.nip), pangkat: clean(r.pangkat), ruang: r.ruang || "", gol: r.golongan || "",
-      jabatan: clean(r.jabatan), kel: r.kelompok, rumpun: r.rumpun_fungsional || "", unit: r.unit, unitShort: r.unit_singkat || unitShort(r.unit),
-      edu: r.pendidikan || "—", jk: r.jenis_kelamin, usia: r.usia == null || r.usia === "" ? null : Number(r.usia), usiaBin: r.kelompok_usia || "",
-      generasi: r.generasi || "", masaThn: r.masa_kerja_satker_thn == null || r.masa_kerja_satker_thn === "" ? null : Number(r.masa_kerja_satker_thn), masaBin: r.masa_kerja_kelompok || "",
-      masaTxt: r.masa_kerja_satker || "", kota: r.kota_homebase || "", prov: r.provinsi_homebase || "", asal: r.asal_daerah || "", jabKel: r.jabatan_kelompok || r.kelompok,
-      lahir: m ? new Date(2000, +m[1] - 1, +m[2]) : null, // hanya bulan & tanggal (untuk ulang tahun)
-      kp: isoDate(r.kp_terakhir), kpNext: isoDate(r.kp_berikutnya), kgb, kgbNext,
-      surat, suratTxt: surat[0],
-      kgbGap: kgb && kgbNext ? (kgbNext.getFullYear() - kgb.getFullYear()) * 12 + kgbNext.getMonth() - kgb.getMonth() : null,
-    };
-  }
+dash.calc('pegawai_kgb', {
+  title: 'Pegawai dan surat KGB',
+  description: 'Data Excel ditambah ceklis surat KGB: bila surat sudah dikirim, KGB terakhir menjadi TMT surat itu dan KGB berikutnya 2 tahun sesudahnya. Ceklis dibuka 6 bulan sebelum TMT.',
+  inputs: ['pegawai', 'surat_kgb'],
+  fn: (pegawai, surat) => {
+    const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const tgl = (s) => Number(s.slice(8, 10)) + ' ' + BLN[Number(s.slice(5, 7)) - 1] + ' ' + s.slice(0, 4);
+    const batas = new Date(); batas.setHours(0, 0, 0, 0); batas.setMonth(batas.getMonth() + 6);
+    const kirim = new Map(surat.map((r) => [r.nip + '|' + r.tmt, String(r.dikirim || '')]));
+    return pegawai.map((p) => {
+      let akhir = p.kgb_terakhir || '', next = p.kgb_berikutnya || '', maju = 0;
+      while (next && kirim.has(p.nip + '|' + next) && maju < 20) { akhir = next; next = (Number(next.slice(0, 4)) + 2) + next.slice(4); maju++; }
+      const waktunya = !!next && new Date(+next.slice(0, 4), +next.slice(5, 7) - 1, +next.slice(8, 10)) <= batas;
+      const dikirim = kirim.get(p.nip + '|' + akhir);
+      return { ...p, urut: Number(p.urut), kgb_terakhir: akhir, kgb_berikutnya: next,
+        surat_status: waktunya ? 'perlu' : dikirim != null ? 'terkirim' : 'nanti',
+        surat_tmt: waktunya ? next : akhir, surat_bisa: waktunya || maju > 0 ? 'ya' : '',
+        surat_ket: waktunya ? 'Belum dikirim' : dikirim != null ? 'Terkirim' + (dikirim ? ' ' + tgl(dikirim) : '') : 'Belum waktunya' };
+    }).sort((a, b) => a.urut - b.urut);
+  },
+});
 
-  /* ---------------- state ---------------- */
-  const S = { people: [], sheet: "", source: null, fileName: "", modified: null, hash: "", sort: { key: "kgbNext", asc: true }, query: "" };
+dash.calc('ringkas', {
+  title: 'Ringkasan pegawai',
+  description: 'Jumlah pegawai per kelompok jabatan, jenis kelamin, porsi S1 ke atas, dan rata-rata usia.',
+  inputs: ['pegawai'],
+  fn: (pegawai) => {
+    const n = pegawai.length, c = (k) => pegawai.filter((p) => p.kelompok === k).length;
+    const s1 = pegawai.filter((p) => ['S1', 'D4', 'S2', 'S3'].includes(p.pendidikan)).length;
+    const usia = pegawai.map((p) => Number(p.usia)).filter((x) => x > 0);
+    return [{
+      total: n, struktural: c('Struktural'), fungsional: c('Fungsional'), pelaksana: c('Pelaksana'),
+      pct_struktural: Math.round(c('Struktural') / n * 100), pct_pelaksana: Math.round(c('Pelaksana') / n * 100),
+      laki: pegawai.filter((p) => p.jenis_kelamin === 'L').length, perempuan: pegawai.filter((p) => p.jenis_kelamin === 'P').length,
+      pct_s1: Math.round(s1 / n * 100), rata_usia: Math.round(usia.reduce((a, b) => a + b, 0) / usia.length * 10) / 10,
+    }];
+  },
+});
 
-  /* ---------------- rendering ---------------- */
-  const tip = $("#tooltip");
-  function bindTip(node, text) {
-    node.addEventListener("mousemove", (e) => {
-      tip.textContent = text; tip.hidden = false;
-      const w = tip.offsetWidth, hh = tip.offsetHeight;
-      let x = e.clientX + 14, y = e.clientY + 14;
-      if (x + w > innerWidth - 8) x = e.clientX - w - 14;
-      if (y + hh > innerHeight - 8) y = e.clientY - hh - 14;
-      tip.style.left = x + "px"; tip.style.top = y + "px";
-    });
-    node.addEventListener("mouseleave", () => { tip.hidden = true; });
-  }
-  const countBy = (arr, fn) => arr.reduce((m, x) => { const k = fn(x); if (k != null && k !== "") m.set(k, (m.get(k) || 0) + 1); return m; }, new Map());
+dash.calc('per_rumpun', {
+  title: 'Fungsional per rumpun',
+  description: 'Jumlah pejabat fungsional per rumpun jabatan (Pelelang, Penilai Pemerintah, Pranata Keuangan APBN).',
+  inputs: ['pegawai'],
+  fn: (pegawai) => {
+    const m = new Map();
+    pegawai.filter((p) => p.kelompok === 'Fungsional').forEach((p) => { const r = m.get(p.rumpun_fungsional) || { rumpun: p.rumpun_fungsional, singkat: p.jabatan_kelompok.replace(/^JF /, ''), jumlah: 0 }; r.jumlah++; m.set(p.rumpun_fungsional, r); });
+    return [...m.values()].sort((a, b) => b.jumlah - a.jumlah);
+  },
+});
 
-  function statusOf(p) {
-    const t0 = today();
-    const ds = [p.kgbNext, p.kpNext].filter(Boolean);
-    if (ds.some((d) => d < t0)) return { cls: "st-late", txt: "Perlu cek" };
-    if (ds.some((d) => daysBetween(t0, d) <= CONFIG.soonDays)) return { cls: "st-soon", txt: "Segera" };
-    return { cls: "st-ok", txt: "Terjadwal" };
-  }
+dash.calc('per_unit', {
+  title: 'Pegawai per unit',
+  description: 'Jumlah pegawai per unit; Kepala Kantor dan pejabat fungsional tercatat di unit KPKNL Balikpapan.',
+  inputs: ['pegawai'],
+  fn: (pegawai) => {
+    const URUT = ['KPKNL', 'Umum', 'Pengelolaan', 'Piutang', 'Hukum', 'Kepatuhan'];
+    const rank = (u) => { const i = URUT.findIndex((k) => u.includes(k)); return i < 0 ? 99 : i; };
+    const m = new Map();
+    pegawai.forEach((p) => { const r = m.get(p.unit) || { unit: p.unit, unit_singkat: p.unit_singkat, jumlah: 0 }; r.jumlah++; m.set(p.unit, r); });
+    return [...m.values()].sort((a, b) => rank(a.unit) - rank(b.unit) || a.unit.localeCompare(b.unit));
+  },
+});
 
-  function render() {
-    const P = S.people, n = P.length;
-    $("#empty").hidden = n > 0; $("#content").hidden = n === 0 || D.view === "detail";
-    if (!n) return;
-    const t0 = today();
+dash.calc('komposisi', {
+  title: 'Komposisi pegawai',
+  description: 'Jumlah pegawai per golongan, pendidikan, generasi, kelompok usia, masa kerja, kelompok jabatan, jenis kelamin, asal daerah dan provinsi homebase.',
+  inputs: ['pegawai'],
+  fn: (pegawai) => {
+    const out = [];
+    const add = (dimensi, kolom, order) => order.forEach((k) => { const j = pegawai.filter((p) => p[kolom] === k).length; if (j) out.push({ dimensi, kolom, kategori: k, jumlah: j }); });
+    add('Golongan', 'golongan', ['IV', 'III', 'II', 'I']);
+    add('Pendidikan', 'pendidikan', ['S3', 'S2', 'S1', 'D4', 'D3', 'D2', 'D1', 'SMA', 'SMP']);
+    add('Generasi', 'generasi', ['Baby Boomer', 'Gen X', 'Gen Milenial', 'Gen Z']);
+    add('Usia', 'kelompok_usia', ['< 30 th', '30-39 th', '40-49 th', '50-54 th', '55+ th']);
+    add('Masa kerja', 'masa_kerja_kelompok', ['< 1 th', '1-2 th', '2-3 th', '3-5 th', '5+ th']);
+    add('Jabatan', 'jabatan_kelompok', ['Struktural', 'JF Pelelang', 'JF Penilai', 'JF PK APBN', 'JF Lain', 'Pelaksana']);
+    add('Jenis kelamin', 'jenis_kelamin', ['L', 'P']);
+    add('Asal', 'asal_daerah', ['Dalam daerah', 'Luar daerah']);
+    const jml = (v) => pegawai.filter((p) => p.provinsi_homebase === v).length;
+    add('Provinsi', 'provinsi_homebase', [...new Set(pegawai.map((p) => p.provinsi_homebase).filter(Boolean))].sort((a, b) => jml(b) - jml(a)));
+    return out;
+  },
+});
 
-    // KPI
-    const kel = countBy(P, (p) => p.kel);
-    const L = P.filter((p) => p.jk === "L").length, Pr = P.filter((p) => p.jk === "P").length;
-    $("#k-total").textContent = n;
-    $("#k-gender").textContent = `${L} laki-laki · ${Pr} perempuan`;
-    for (const [k, id] of [["Struktural", "str"], ["Fungsional", "fun"], ["Pelaksana", "pel"]]) {
-      const v = kel.get(k) || 0;
-      $("#k-" + id).textContent = v;
-      const pp = $("#k-" + id + "-p"); if (pp) pp.textContent = pct(v, n) + "%";
-    }
-    // rincian rumpun fungsional
-    const rb = $("#k-rumpun"); rb.replaceChildren();
-    const RS = { "Pelelang": "Pelelang", "Penilai Pemerintah": "Penilai", "Pranata Keuangan APBN": "PK APBN" };
-    [...countBy(P.filter((p) => p.kel === "Fungsional"), (p) => p.rumpun)].sort((a, b) => b[1] - a[1]).forEach(([u, v]) => {
-      const b = el("button", "chip", `${v} ${RS[u] || u}`); b.dataset.go = "rumpun"; b.dataset.v = u; b.title = u;
-      rb.append(b);
-    });
+dash.calc('pendidikan_grup', {
+  title: 'Pendidikan dikelompokkan',
+  description: 'Pegawai dengan S2/S3, S1/D4, dan Diploma/SMA.',
+  inputs: ['pegawai'],
+  fn: (pegawai) => [['S2/S3', ['S2', 'S3']], ['S1/D4', ['S1', 'D4']], ['Diploma/SMA', ['D3', 'D2', 'D1', 'SMA', 'SMP', 'SD']]]
+    .map(([kelompok, isi]) => ({ kelompok, jumlah: pegawai.filter((p) => isi.includes(p.pendidikan)).length })),
+});
 
-    // Unit pill chart
-    const rank = (u) => (/^KPKNL/.test(u) ? 0 : u === "Subbagian Umum" ? 1 : 10);
-    const units = [...countBy(P, (p) => p.unit)].sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0]));
-    const max = Math.max(...units.map((u) => u[1]));
-    const sorted = units.map((u) => u[1]).sort((a, b) => a - b);
-    const median = sorted[Math.floor(sorted.length / 2)];
-    const box = $("#chart-unit"); box.replaceChildren();
-    units.forEach(([u, v]) => {
-      const col = el("div", "pill-col"); col.dataset.go = "unit"; col.dataset.v = u;
-      const pill = el("div", "pill " + (v === max ? "top" : v >= median ? "mid" : v > 1 ? "light" : "hatch"));
-      pill.style.height = Math.max(14, (v / max) * 100) + "%";
-      const lab = el("span", "pill-val", String(v)); pill.append(lab);
-      col.append(pill, el("div", "pill-lab", unitShort(u)));
-      bindTip(col, `${u}: ${v} pegawai (${pct(v, n)}%)`);
-      box.append(col);
-    });
-    $("#unit-note").textContent = `${units.length} unit`;
+dash.calc('kp', {
+  title: 'Status kenaikan pangkat',
+  description: 'Status KP menurut jenis jabatan: pelaksana dibatasi pendidikan, struktural dibatasi jenjang eselon, fungsional bergantung pada angka kredit.',
+  inputs: ['pegawai'],
+  fn: (pegawai) => {
+    const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const tgl = (s) => Number(s.slice(8, 10)) + ' ' + BLN[Number(s.slice(5, 7)) - 1] + ' ' + s.slice(0, 4);
+    return pegawai.map((p) => {
+      const perlu = Number(p.kp_ak_perlu) || 0, isi = p.kp_ak != null && p.kp_ak !== '', ada = isi ? Number(String(p.kp_ak).replace(',', '.')) : null;
+      const cukup = perlu > 0 && isi && ada >= perlu;
+      return { nip: p.nip, urut: Number(p.urut), nama: p.nama, jabatan: p.jabatan, pangkat: p.pangkat, kelompok: p.kelompok,
+        berikutnya: p.kp_status === 'Pangkat puncak' ? '' : p.kp_lanjut, batas: p.kp_batas,
+        status: cukup ? 'Angka kredit cukup' : p.kp_status, jadwal: p.kp_jadwal || '',
+        ak: ada, ak_perlu: perlu || null,
+        ket: p.kp_jadwal ? tgl(p.kp_jadwal)
+          : perlu ? (isi ? ada + ' dari ' + perlu + ' angka kredit' : 'Butuh ' + perlu + ' angka kredit, data belum diisi') + (!p.kp_tercepat ? '' : new Date(p.kp_tercepat) <= new Date() ? '. Syarat 2 tahun dalam pangkat sudah terpenuhi' : '. Paling cepat ' + tgl(p.kp_tercepat))
+          : p.kp_status === 'Pangkat puncak' ? 'Tidak ada jadwal, sudah di batas pangkat' : p.kp_status === 'Naik jenjang dulu' ? 'Menunggu kenaikan jenjang jabatan' : '' };
+    }).sort((a, b) => a.urut - b.urut);
+  },
+});
 
-    // Agenda (KP & KGB dalam N bulan)
-    const horizon = new Date(t0); horizon.setMonth(horizon.getMonth() + CONFIG.agendaMonths);
-    const events = [];
-    P.forEach((p) => {
-      if (p.kgbNext && p.kgbNext >= t0 && p.kgbNext <= horizon) events.push({ type: "KGB", p, d: p.kgbNext });
-      if (p.kpNext && p.kpNext >= t0 && p.kpNext <= horizon) events.push({ type: "KP", p, d: p.kpNext });
-    });
-    events.sort((a, b) => a.d - b.d);
-    $("#agenda-range").textContent = `${CONFIG.agendaMonths} bln · ${events.length}`;
-    $("#nav-agenda-count").textContent = events.length;
-    const ag = $("#agenda-list"); ag.replaceChildren();
-    if (!events.length) ag.append(el("li", "ag-empty", `Tidak ada KP/KGB dalam ${CONFIG.agendaMonths} bulan ke depan.`));
-    events.slice(0, 6).forEach((e) => {
-      const li = el("li"); li.dataset.go = "kgb"; li.dataset.v = e.p.nip;
-      li.append(el("span", "ag-ico " + e.type.toLowerCase(), e.type));
-      const b = el("div", "ag-body");
-      b.append(el("div", "ag-name", shortName(e.p.nama)), el("div", "ag-date", `${e.type === "KP" ? "Kenaikan Pangkat" : "Gaji Berkala"} · ${fmtDate(e.d)}`));
-      li.append(b); bindTip(li, `${e.p.nama}\n${e.p.jabatan}\n${e.type === "KP" ? "Kenaikan Pangkat" : "Kenaikan Gaji Berkala"}: ${fmtLong(e.d)}`);
-      ag.append(li);
-    });
+dash.calc('kp_ringkas', {
+  title: 'Jumlah pegawai per status KP',
+  description: 'Banyaknya pegawai pada tiap status kenaikan pangkat.',
+  inputs: ['kp'],
+  fn: (kp) => ['Terjadwal', 'Angka kredit cukup', 'Menunggu angka kredit', 'Naik jenjang dulu', 'Pangkat puncak', 'Perlu cek']
+    .map((status) => ({ status, jumlah: kp.filter((p) => p.status === status).length })).filter((r) => r.jumlah),
+});
 
-    // Reminder (event terdekat)
-    const nx = events[0];
-    if (nx) {
-      const dd = daysBetween(t0, nx.d);
-      $("#rem-type").textContent = nx.type === "KP" ? "Kenaikan Pangkat" : "Kenaikan Gaji Berkala";
-      $("#rem-title").textContent = shortName(nx.p.nama);
-      $("#rem-time").textContent = `${fmtLong(nx.d)} · ${dd === 0 ? "hari ini" : dd + " hari lagi"}`;
-    } else {
-      $("#rem-type").textContent = "Agenda"; $("#rem-title").textContent = "Tidak ada agenda dekat"; $("#rem-time").textContent = `${CONFIG.agendaMonths} bulan ke depan`;
-    }
+dash.calc('agenda', {
+  title: 'Agenda KP/KGB 6 bulan',
+  description: 'KGB, dan KP yang memang terjadwal (bukan yang sudah di batas pangkat atau menunggu angka kredit), antara hari ini dan 6 bulan ke depan.',
+  inputs: ['pegawai_kgb'],
+  fn: (pegawai) => {
+    const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const now = new Date(); now.setHours(0, 0, 0, 0);
+    const end = new Date(now); end.setMonth(end.getMonth() + 6);
+    const out = [];
+    pegawai.forEach((p) => [['KGB', 'Kenaikan gaji berkala', p.kgb_berikutnya], ['KP', 'Kenaikan pangkat', p.kp_jadwal]].forEach(([jenis, jenis_lengkap, s]) => {
+      const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return;
+      const d = new Date(+m[1], +m[2] - 1, +m[3]);
+      if (d >= now && d <= end) out.push({ nip: p.nip, urut: p.urut, nama: p.nama, jenis, jenis_lengkap, tanggal_label: d.getDate() + ' ' + BLN[d.getMonth()] + ' ' + d.getFullYear(), hari_lagi: Math.round((d - now) / 864e5), surat: jenis === 'KGB' ? p.surat_ket : '' });
+    }));
+    return out.sort((a, b) => a.hari_lagi - b.hari_lagi || a.urut - b.urut);
+  },
+});
 
-    // KGB terdekat (people list)
-    const kgbList = P.filter((p) => p.kgbNext).sort((a, b) => a.kgbNext - b.kgbNext);
-    const upcoming = kgbList.filter((p) => p.kgbNext >= t0).slice(0, 5);
-    const pl = $("#kgb-list"); pl.replaceChildren();
-    const avBg = ["#f9d9cf", "#d6efdf", "#dcd8f5", "#f8e7c4", "#d3e8f6"];
-    upcoming.forEach((p, i) => {
-      const li = el("li"); li.dataset.go = "kgb"; li.dataset.v = p.nip;
-      const av = el("div", "pp-av", initials(p.nama)); av.style.background = avBg[i % avBg.length];
-      const body = el("div", "pp-body");
-      const sub = el("div", "pp-sub"); sub.append(document.createTextNode(`${p.unitShort} · KGB `), el("b", null, fmtDate(p.kgbNext)));
-      body.append(el("div", "pp-name", shortName(p.nama)), sub);
-      const dd = daysBetween(t0, p.kgbNext);
-      const st = dd <= CONFIG.soonDays ? el("span", "status st-soon", `${dd} hari`) : el("span", "status st-ok", `${Math.round(dd / 30)} bln`);
-      li.append(av, body, st); pl.append(li);
-    });
-    if (!upcoming.length) pl.append(el("li", "ag-empty", "Tidak ada data KGB berikutnya."));
+dash.calc('agenda_jumlah', {
+  title: 'Jumlah agenda 6 bulan',
+  description: 'Banyaknya KGB dan KP dalam 6 bulan ke depan.',
+  inputs: ['agenda'],
+  fn: (agenda) => [{ total: agenda.length, kgb: agenda.filter((a) => a.jenis === 'KGB').length, kp: agenda.filter((a) => a.jenis === 'KP').length }],
+});
 
-    // Gauge pendidikan
-    renderGauge(P);
-
-    // Ulang tahun terdekat
+dash.calc('ultah_terdekat', {
+  title: 'Ulang tahun terdekat',
+  description: 'Pegawai dengan ulang tahun paling dekat dari hari ini.',
+  inputs: ['pegawai'],
+  fn: (pegawai) => {
+    const BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const now = new Date(); now.setHours(0, 0, 0, 0);
     let best = null;
-    P.forEach((p) => {
-      if (!p.lahir) return;
-      let d = new Date(t0.getFullYear(), p.lahir.getMonth(), p.lahir.getDate());
-      if (d < t0) d = new Date(t0.getFullYear() + 1, p.lahir.getMonth(), p.lahir.getDate());
+    pegawai.forEach((p) => {
+      const m = String(p.ultah || '').match(/^(\d{2})-(\d{2})$/); if (!m) return;
+      let d = new Date(now.getFullYear(), +m[1] - 1, +m[2]); if (d < now) d = new Date(now.getFullYear() + 1, +m[1] - 1, +m[2]);
       if (!best || d < best.d) best = { p, d };
     });
-    if (best) {
-      const dd = daysBetween(t0, best.d);
-      $("#bday-count").textContent = dd === 0 ? "Hari ini 🎉" : `${dd} hari lagi`;
-      $("#bday-name").textContent = shortName(best.p.nama);
-      $("#bday-date").textContent = `${best.d.getDate()} ${BULAN_P[best.d.getMonth()]} · ${best.p.unitShort}`;
-    }
+    return best ? [{ nip: best.p.nip, nama: best.p.nama, unit_singkat: best.p.unit_singkat, tanggal_label: best.d.getDate() + ' ' + BLN[best.d.getMonth()], hari_lagi: Math.round((best.d - now) / 864e5) }] : [];
+  },
+});
 
-    // Analitik
-    const ordered = (key, order) => [...countBy(P, (p) => p[key])].sort((a, b) => (order.indexOf(a[0]) + 1 || 99) - (order.indexOf(b[0]) + 1 || 99));
-    hbars("#chart-gol", ordered("gol", ["IV", "III", "II", "I"]), n, "gol", (k) => "Gol. " + k, "Golongan ");
-    hbars("#chart-edu", ordered("edu", ["S3", "S2", "S1", "D4", "D3", "D2", "D1", "SMA", "SMP"]), n, "edu", null, "Pendidikan ");
-    hbars("#chart-gen", ordered("generasi", ["Baby Boomer", "Gen X", "Gen Milenial", "Gen Z"]), n, "generasi", null, "");
-    hbars("#chart-jab", ordered("jabKel", ["Struktural", "JF Pelelang", "JF Penilai", "JF PK APBN", "JF Lain", "Pelaksana"]), n, "jabKel", null, "");
-    const provs = [...countBy(P, (p) => p.prov)].sort((a, b) => b[1] - a[1]);
-    hbars("#chart-prov", provs, n, "prov", null, "Homebase ");
-
-    const ages = P.filter((p) => p.usia != null);
-    cols("#chart-age", ordered("usiaBin", ["< 30 th", "30-39 th", "40-49 th", "50-54 th", "55+ th"]), "usiaBin", "Usia ");
-    $("#age-avg").textContent = ages.length ? `rata-rata ${(ages.reduce((s, p) => s + p.usia, 0) / ages.length).toFixed(1)} th` : "";
-    cols("#chart-tenure", ordered("masaBin", ["< 1 th", "1-2 th", "2-3 th", "3-5 th", "5+ th"]), "masaBin", "Masa kerja ");
-    renderGender(L, Pr);
-    const dalam = P.filter((p) => p.asal === "Dalam daerah").length, luar = P.filter((p) => p.asal === "Luar daerah").length;
-    renderSplit("#chart-asal", [["Dalam daerah", dalam, "var(--g800)"], ["Luar daerah", luar, "var(--g400)"]], "asal");
-
-    // filters + table
-    fillSelect("#f-unit", [...new Set(P.map((p) => p.unit))].sort());
-    fillSelect("#f-kel", ["Struktural", "Fungsional", "Pelaksana"].filter((k) => kel.get(k)));
-    renderTable();
-
-    $("#subtitle").textContent = `Profil, komposisi, dan agenda kepegawaian · sheet "${S.sheet}" · ${n} pegawai.`;
-    renderDetail();
-    $("#foot").textContent = `Sumber: ${S.fileName || "—"} · sheet ${S.sheet} · data diperbarui ${S.modified ? S.modified.toLocaleString("id-ID") : "—"} · dimuat ${new Date().toLocaleTimeString("id-ID")}`;
-  }
-
-  // data-go="f": klik -> daftar pegawai dengan p[key] === value
-  const setGo = (node, key, value, title) => { node.dataset.go = "f"; node.dataset.k = key; node.dataset.v = value; node.dataset.title = title; };
-  function hbars(sel, data, total, key, labelFn, titlePrefix) {
-    const box = $(sel); box.replaceChildren();
-    const max = Math.max(1, ...data.map((d) => d[1]));
-    data.forEach(([k, v]) => {
-      const lab = labelFn ? labelFn(k) : k;
-      const row = el("div", "hb-row");
-      const tr = el("div", "hb-track"), f = el("div", "hb-fill"); f.style.width = (v / max) * 100 + "%"; tr.append(f);
-      row.append(el("div", "hb-lab", lab), tr, el("div", "hb-val", String(v)));
-      bindTip(row, `${lab}: ${v} pegawai (${pct(v, total)}%) · klik untuk daftar`);
-      if (key) setGo(row, key, k, (titlePrefix || "") + k);
-      box.append(row);
+dash.calc('kgb_cek', {
+  title: 'Pemeriksaan jadwal KGB',
+  description: 'Jarak bulan antara KGB terakhir dan berikutnya (normal 24 bulan), catatan bila tidak sesuai, dan status Segera bila KGB atau KP terjadwal tinggal 90 hari.',
+  inputs: ['pegawai_kgb'],
+  fn: (pegawai) => {
+    const now = new Date(); now.setHours(0, 0, 0, 0);
+    const pd = (s) => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+    return pegawai.map((p) => {
+      const a = pd(p.kgb_terakhir), b = pd(p.kgb_berikutnya), ds = [b, pd(p.kp_jadwal)].filter(Boolean);
+      const selisih = a && b ? (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() : null;
+      const catatan = !a || !b ? 'Data belum lengkap' : b < now ? 'Jadwal sudah lewat' : selisih !== 24 ? 'Periksa: jarak ' + selisih + ' bulan' : 'Sesuai';
+      return { nip: p.nip, selisih_bulan: selisih, catatan, status: ds.some((d) => d < now) ? 'Perlu cek' : ds.some((d) => (d - now) / 864e5 <= 90) ? 'Segera' : 'Terjadwal' };
     });
-  }
-  function cols(sel, data, key, titlePrefix) {
-    const box = $(sel); box.replaceChildren();
-    const max = Math.max(1, ...data.map((d) => d[1]));
-    data.forEach(([k, v]) => {
-      const c = el("div", "col"), b = el("div", "col-bar");
-      b.style.height = Math.max(3, (v / max) * 100) + "%"; b.append(el("span", null, String(v)));
-      c.append(b, el("div", "col-lab", k)); bindTip(c, `${k}: ${v} pegawai · klik untuk daftar`);
-      setGo(c, key, k, (titlePrefix || "") + k);
-      box.append(c);
-    });
-  }
-  function renderSplit(sel, parts, key) {
-    const box = $(sel); box.replaceChildren();
-    const t = parts.reduce((a, p) => a + p[1], 0) || 1;
-    const bar = el("div", "split-bar"), lg = el("div", "split-legend");
-    parts.forEach(([lab, v, color], i) => {
-      const seg = el("div", null, pct(v, t) + "%"); seg.style.flex = v || 0.0001; seg.style.background = color;
-      setGo(seg, key, lab, "Asal " + lab.toLowerCase()); bindTip(seg, `${lab}: ${v} pegawai · klik untuk daftar`); bar.append(seg);
-      const l = el("div"); if (i) l.style.textAlign = "right"; setGo(l, key, lab, "Asal " + lab.toLowerCase());
-      l.append(el("b", null, String(v)), document.createTextNode(lab)); lg.append(l);
-    });
-    box.append(bar, lg);
-  }
-  function renderGender(L, P) {
-    const box = $("#chart-gender"); box.replaceChildren();
-    const t = L + P || 1;
-    const bar = el("div", "split-bar");
-    const a = el("div", null, pct(L, t) + "%"); a.style.flex = L; a.style.background = "var(--g800)";
-    const b = el("div", null, pct(P, t) + "%"); b.style.flex = P; b.style.background = "var(--g400)";
-    bindTip(a, `Laki-laki: ${L} · klik untuk daftar`); bindTip(b, `Perempuan: ${P} · klik untuk daftar`);
-    setGo(a, "jk", "L", "Pegawai laki-laki"); setGo(b, "jk", "P", "Pegawai perempuan");
-    bar.append(a, b);
-    const lg = el("div", "split-legend");
-    const l1 = el("div"); l1.append(el("b", null, String(L)), document.createTextNode("Laki-laki"));
-    const l2 = el("div"); l2.style.textAlign = "right"; l2.append(el("b", null, String(P)), document.createTextNode("Perempuan"));
-    lg.append(l1, l2); box.append(bar, lg);
-  }
+  },
+});
 
-  function renderGauge(P) {
-    const n = P.length;
-    const pasca = P.filter((p) => /^S[23]$/.test(p.edu)).length;
-    const s1 = P.filter((p) => /^(S1|D4)$/.test(p.edu)).length;
-    const other = n - pasca - s1;
-    const ns = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 240 140");
-    const defs = document.createElementNS(ns, "defs");
-    defs.innerHTML = '<pattern id="hatchG" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa39d" stroke-width="2.4"/></pattern>';
-    svg.append(defs);
-    const cx = 120, cy = 124, r = 92, w = 30;
-    const arc = (a0, a1) => {
-      const p = (a) => [cx + r * Math.cos(Math.PI * (1 - a)), cy - r * Math.sin(Math.PI * (1 - a))];
-      const [x0, y0] = p(a0), [x1, y1] = p(a1);
-      return `M${x0},${y0} A${r},${r} 0 ${a1 - a0 > 0.5 ? 1 : 0} 1 ${x1},${y1}`;
-    };
-    const segs = [[pasca, "var(--g900)", "S2/S3"], [s1, "var(--g500)", "S1/D4"], [other, "url(#hatchG)", "Diploma/SMA"]];
-    let acc = 0; const gap = 0.012;
-    segs.forEach(([v, color, lab]) => {
-      if (!v) return;
-      const a0 = acc / n, a1 = (acc + v) / n; acc += v;
-      const path = document.createElementNS(ns, "path");
-      path.setAttribute("d", arc(a0 + (a0 > 0 ? gap : 0), a1 - (a1 < 1 ? gap : 0)));
-      path.setAttribute("fill", "none"); path.setAttribute("stroke", color); path.setAttribute("stroke-width", w);
-      path.setAttribute("stroke-linecap", "butt");
-      if (color.startsWith("url")) { path.setAttribute("stroke", color); }
-      svg.append(path); bindTip(path, `${lab}: ${v} pegawai (${pct(v, n)}%)`);
-    });
-    const t1 = document.createElementNS(ns, "text"); t1.setAttribute("x", cx); t1.setAttribute("y", cy - 16); t1.setAttribute("text-anchor", "middle");
-    t1.setAttribute("font-size", "38"); t1.setAttribute("font-weight", "700"); t1.setAttribute("fill", "#171a18"); t1.textContent = pct(pasca + s1, n) + "%";
-    const t2 = document.createElementNS(ns, "text"); t2.setAttribute("x", cx); t2.setAttribute("y", cy + 2); t2.setAttribute("text-anchor", "middle");
-    t2.setAttribute("font-size", "11"); t2.setAttribute("fill", "#8a918c"); t2.textContent = "berpendidikan S1 ke atas";
-    svg.append(t1, t2);
-    $("#gauge").replaceChildren(svg);
-    const lg = $("#gauge-legend"); lg.replaceChildren();
-    [["var(--g900)", `S2/S3 (${pasca})`], ["var(--g500)", `S1/D4 (${s1})`], ["hatch", `Diploma/SMA (${other})`]].forEach(([c, t]) => {
-      const s = el("span"); const i = el("i", c === "hatch" ? "hatch" : ""); if (c !== "hatch") i.style.background = c; s.append(i, document.createTextNode(t)); lg.append(s);
-    });
-  }
-
-  function fillSelect(sel, vals) {
-    const s = $(sel), cur = s.value;
-    while (s.options.length > 1) s.remove(1);
-    vals.forEach((v) => { const o = el("option", null, v); o.value = v; s.append(o); });
-    if (vals.includes(cur)) s.value = cur;
-  }
-
-  const suratTd = (p) => { const td = el("td"); td.append(p.surat[1] ? el("span", "status " + p.surat[1], p.surat[0]) : el("span", "muted", p.surat[0])); return td; };
-  function renderTable() {
-    const q = norm(S.query), fu = $("#f-unit").value, fk = $("#f-kel").value;
-    let rows = S.people.filter((p) =>
-      (!fu || p.unit === fu) && (!fk || p.kel === fk) &&
-      (!q || norm([p.nama, p.jabatan, p.unit, p.pangkat, p.edu, p.nip].join(" ")).includes(q)));
-    const { key, asc } = S.sort;
-    rows.sort((a, b) => {
-      const x = a[key], y = b[key];
-      if (x == null || x === "") return 1; if (y == null || y === "") return -1;
-      return (x < y ? -1 : x > y ? 1 : 0) * (asc ? 1 : -1);
-    });
-    const tb = $("#tbody"); tb.replaceChildren();
-    rows.forEach((p) => {
-      const tr = el("tr"); tr.dataset.go = "kgb"; tr.dataset.v = p.nip;
-      const nm = el("td", "nm", p.nama); nm.append(el("small", null, p.nip));
-      const st = statusOf(p);
-      const tdS = el("td"); tdS.append(el("span", "status " + st.cls, st.txt));
-      tr.append(nm, el("td", null, p.jabatan), el("td", null, p.unitShort), el("td", null, p.pangkat || p.ruang),
-        el("td", null, p.edu), el("td", null, p.usia != null ? p.usia + " th" : "—"), el("td", null, p.kota || "—"),
-        el("td", null, fmtDate(p.kgbNext)), suratTd(p), el("td", null, fmtDate(p.kpNext)), tdS);
-      tb.append(tr);
-    });
-    $("#table-count").textContent = `${rows.length} dari ${S.people.length} pegawai`;
-    document.querySelectorAll("#content .tbl th[data-sort]").forEach((th) => {
-      th.classList.toggle("sorted", th.dataset.sort === key); th.classList.toggle("asc", th.dataset.sort === key && asc);
-    });
-  }
-
-  /* ---------------- halaman rincian ---------------- */
-  const D = { view: "main", mode: null, k: null, v: null, title: "", focus: null, q: {}, sort: { daftar: { key: "nama", asc: true }, komposisi: { key: "nama", asc: true }, kgb: { key: "kgbNext", asc: true } } };
-  const pickP = (p) => {
-    if (D.mode === "semua" || D.mode === "kgb") return true;
-    if (D.mode === "kel") return p.kel === D.v;
-    if (D.mode === "unit") return p.unit === D.v;
-    if (D.mode === "rumpun") return p.rumpun === D.v;
-    if (D.mode === "f") return String(p[D.k]) === D.v;
-    return true;
+(function () {
+  const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const fmt = (s) => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (+m[3]) + ' ' + BLN[+m[2] - 1] + ' ' + m[1] : '—'; };
+  const sk = (n) => { const w = String(n).replace(/\s*,.*$/, '').trim().split(/\s+/); while (w.length > 1 && /\.$/.test(w[w.length - 1])) w.pop(); return w.join(' '); };
+  const ini = (n) => sk(n).split(' ').filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const aman = (u) => /^(assets\/foto\/|\/_blob\/)[\w.\-]+$/.test(u || '');
+  const foto = (p, cls) => {
+    const k = mk('span', 'sd-foto ' + (cls || ''), ini(p.nama));
+    if (aman(p.foto)) { const i = mk('img'); i.alt = ''; i.loading = 'lazy'; if (p.kelompok !== 'Pelaksana') i.className = 'zum'; i.src = p.foto; i.addEventListener('error', () => i.remove()); k.append(i); }
+    return k;
   };
-  const variant = () => (D.mode === "semua" || D.mode === "unit" || D.mode === "rumpun" ? "daftar" : D.mode === "kel" ? "profil" : D.mode === "kgb" ? "kgb" : "komposisi");
+  const orang = (node, p) => { node.dataset.go = 'orang'; node.dataset.v = p.nip; return node; };
+  const nama = (p) => { const td = mk('td', 'sd-nm'); td.append(foto(p, 'xs'), mk('span', null, p.nama)); return td; };
+  const nip = (p) => mk('td', 'sd-nip', p.nip);
+  const uraian = (p) => (p.kelompok === 'Pelaksana' && p.uraian_jabatan ? p.uraian_jabatan : p.jabatan);
 
-  function go(node) {
-    const g = node.dataset.go;
-    if (g === "kembali") { D.view = "main"; showView(); return; }
-    D.view = "detail"; D.focus = null;
-    if (g === "semua") { D.mode = "semua"; D.title = "Semua pegawai"; }
-    else if (g === "kel") { D.mode = "kel"; D.v = node.dataset.v; D.title = node.dataset.v === "Pelaksana" ? "Profil pelaksana" : "Profil pejabat " + node.dataset.v.toLowerCase(); }
-    else if (g === "unit") { D.mode = "unit"; D.v = node.dataset.v; D.title = node.dataset.v; }
-    else if (g === "rumpun") { D.mode = "rumpun"; D.v = node.dataset.v; D.title = "Pejabat fungsional " + node.dataset.v; }
-    else if (g === "f") { D.mode = "f"; D.k = node.dataset.k; D.v = node.dataset.v; D.title = node.dataset.title || node.dataset.v; }
-    else if (g === "kgb") { D.mode = "kgb"; D.focus = node.dataset.v || null; D.title = "Rincian KGB & recheck"; }
-    showView();
-  }
-  function showView() {
-    const det = D.view === "detail";
-    $("#rincian").hidden = !det;
-    $("#content").hidden = det || !S.people.length;
-    $(".page-head").hidden = det;
-    if (det) renderDetail();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-  const sortRows = (rows, t, fields) => {
-    const q = norm(D.q[t] || ""), s = D.sort[t];
-    return rows.filter((p) => !q || norm(fields.map((f) => p[f]).join(" ")).includes(q)).sort((a, b) => {
-      const x = a[s.key], y = b[s.key];
-      if (x == null || x === "") return 1; if (y == null || y === "") return -1;
-      return (x < y ? -1 : x > y ? 1 : 0) * (s.asc ? 1 : -1);
-    });
+  // ---------- state & navigasi ----------
+  const V = window.SDV = window.SDV || { view: 'ringkasan', riwayat: [], mode: null, kolom: null, nilai: null, judul: '', orang: null, cek: null, q: {}, f: {}, sort: {}, kpf: '' };
+  const ADA = typeof claude !== 'undefined' && !!claude.use; // hanya ada di dashboard Claude
+  const each = (s, fn) => document.querySelectorAll(s).forEach(fn);
+  const pick = (p) => (V.mode === 'semua' ? true : String(p[V.kolom]) === V.nilai);
+  const variantOf = () => (V.kolom === 'kelompok' && V.mode !== 'semua' ? 'profil' : V.mode === 'f' ? 'komposisi' : 'daftar');
+  const gambar = () => { const s = document.getElementById(V.view); if (s) new Set([...s.querySelectorAll('[data-draw]')].map((e) => e.dataset.draw)).forEach((n) => dash.draw(n)); };
+  const show = (gulir) => {
+    each('.sd-page', (s) => { s.hidden = s.id !== V.view; });
+    each('.sd-var', (d) => { d.hidden = d.dataset.var !== variantOf(); });
+    each('.sd-nav [data-go="hal"]', (b) => { const on = b.dataset.v === V.view; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    gambar();
+    if (gulir !== false) { dash.setLink(V.view); each('.sd', (r) => r.scrollIntoView({ block: 'start' })); }
   };
-  const SF = ["nama", "nip", "jabatan", "unit", "unitShort", "ruang", "edu", "kota", "prov", "generasi"];
-  const fillBody = (t, rows, rowFn) => {
-    const tb = $(`.dtbl[data-t="${t}"] tbody`); tb.replaceChildren(...rows.map(rowFn));
-    document.querySelectorAll(`.dtbl[data-t="${t}"] th[data-sort]`).forEach((th) => {
-      th.classList.toggle("sorted", th.dataset.sort === D.sort[t].key); th.classList.toggle("asc", th.dataset.sort === D.sort[t].key && D.sort[t].asc);
-    });
+  const buka = (view) => { if (view !== V.view || view === 'profil') V.riwayat.push({ view: V.view, orang: V.orang, mode: V.mode, kolom: V.kolom, nilai: V.nilai, judul: V.judul }); if (V.riwayat.length > 30) V.riwayat.shift(); V.view = view; };
+  const HALAMAN = ['ringkasan', 'struktur', 'analitik', 'data-pegawai', 'abk', 'kgb', 'kp'];
+  V.buka = (id) => { if (HALAMAN.includes(id) && id !== V.view) { buka(id); show(false); } };
+  const tutupCari = () => { V.q.global = ''; each('.sd-global', (i) => { i.value = ''; }); dash.draw('cari-hasil'); };
+  const JUDUL = { Golongan: 'Golongan', Pendidikan: 'Pendidikan', Generasi: '', Usia: 'Usia', 'Masa kerja': 'Masa kerja', Jabatan: '', 'Jenis kelamin': 'Pegawai', Asal: 'Asal', Provinsi: 'Homebase' };
+  const go = (el) => {
+    const g = el.dataset.go, v = el.dataset.v;
+    if (g === 'muat') { if (dash.muat) dash.muat(); return; }
+    if (g === 'kpf') { V.kpf = V.kpf === v ? '' : v; dash.draw('kp-chips'); dash.draw('tb-kp'); return; }
+    if (g === 'kembali') { const r = V.riwayat.pop(); Object.assign(V, r || { view: 'ringkasan' }); show(); return; }
+    if (g === 'hal') { buka(v); if (v === 'kgb') V.cek = null; }
+    else if (g === 'orang') { buka('profil'); V.orang = v; }
+    else if (g === 'kgb') { buka('kgb'); V.cek = v; }
+    else {
+      buka('rincian');
+      if (g === 'semua') { V.mode = 'semua'; V.kolom = null; V.judul = 'Semua pegawai'; }
+      else if (g === 'kel') Object.assign(V, { mode: 'kel', kolom: 'kelompok', nilai: v, judul: v === 'Pelaksana' ? 'Profil pelaksana' : 'Profil pejabat ' + v.toLowerCase() });
+      else if (g === 'unit') Object.assign(V, { mode: 'unit', kolom: 'unit', nilai: v, judul: v });
+      else if (g === 'rumpun') Object.assign(V, { mode: 'rumpun', kolom: 'rumpun_fungsional', nilai: v, judul: 'Pejabat fungsional ' + v });
+      else Object.assign(V, { mode: 'f', kolom: el.dataset.k, nilai: v, judul: ((JUDUL[el.dataset.dim] || '') + ' ' + el.dataset.label).trim() });
+    }
+    tutupCari(); show();
   };
-  const tds = (tr, vals) => vals.forEach((v) => tr.append(el("td", null, v == null || v === "" ? "—" : String(v))));
-  const kgbNote = (p) => !p.kgb || !p.kgbNext ? ["Data belum lengkap", "st-soon"] : p.kgbNext < today() ? ["Jadwal sudah lewat", "st-late"] : p.kgbGap !== 24 ? [`Periksa: jarak ${p.kgbGap} bulan`, "st-soon"] : ["Sesuai", "st-ok"];
-
-  function renderDetail() {
-    if (D.view !== "detail") return;
-    const v = variant();
-    document.querySelectorAll("#rincian [data-var]").forEach((x) => { x.hidden = x.dataset.var !== v; });
-    const rows = S.people.filter(pickP);
-    $("#d-title").textContent = D.title;
-    $("#d-count").textContent = `${rows.length} pegawai`;
-
-    if (v === "daftar") fillBody("daftar", sortRows(rows, "daftar", SF), (p) => { const tr = el("tr"); tds(tr, [p.nama, p.nip, p.jabatan, p.unit]); return tr; });
-
-    if (v === "komposisi") fillBody("komposisi", sortRows(rows, "komposisi", SF), (p) => {
-      const tr = el("tr"); tds(tr, [p.nama, p.nip, p.pangkat, p.edu, p.generasi, p.usiaBin + (p.usia != null ? ` (${p.usia})` : ""), p.masaTxt, p.kota, p.asal]); return tr;
-    });
-
-    if (v === "profil") {
-      const box = $("#profiles"); box.replaceChildren();
-      rows.slice().sort((a, b) => (b.ruang > a.ruang ? 1 : b.ruang < a.ruang ? -1 : 0) || a.nama.localeCompare(b.nama)).forEach((p) => {
-        const c = el("article", "prof"), top = el("div", "prof-top"), who = el("div");
-        who.append(el("div", "prof-nm", p.nama), el("div", "prof-nip", "NIP " + p.nip));
-        top.append(el("div", "prof-av", initials(p.nama)), who);
-        const dl = el("dl");
-        [["Unit", p.unit], ["Pangkat", p.pangkat], ["Pendidikan", p.edu], ["Usia", `${p.usia ?? "—"} th · ${p.generasi}`], ["Masa kerja", p.masaTxt],
-         ["Homebase", `${p.kota || "—"}${p.asal ? " (" + p.asal.toLowerCase() + ")" : ""}`], ["KGB", `${fmtDate(p.kgb)} → ${fmtDate(p.kgbNext)}`], ["KP", `${fmtDate(p.kp)} → ${fmtDate(p.kpNext)}`]]
-          .forEach(([k, val]) => dl.append(el("dt", null, k), el("dd", null, val)));
-        const btn = el("button", "btn btn-outline btn-sm", "Recheck KGB"); btn.dataset.go = "kgb"; btn.dataset.v = p.nip;
-        c.append(top, el("div", "prof-jab", p.jabatan), dl, btn); box.append(c);
-      });
-    }
-
-    if (v === "kgb") {
-      const fc = $("#kgb-focus"); fc.replaceChildren();
-      const p = S.people.find((x) => x.nip === D.focus);
-      if (!p) { fc.append(el("h3", null, "Pilih pegawai"), el("p", "muted small", "Klik salah satu baris di tabel untuk melihat KGB terakhir dan berikutnya.")); }
-      else {
-        const [note, cls] = kgbNote(p);
-        const grid = el("div", "focus-grid");
-        [["KGB terakhir", fmtLong(p.kgb)], ["KGB berikutnya", fmtLong(p.kgbNext)], ["Jarak", p.kgbGap != null ? p.kgbGap + " bulan" : "—"], ["Surat KGB", p.surat[0]], ["KP terakhir", fmtLong(p.kp)], ["KP berikutnya", fmtLong(p.kpNext)]]
-          .forEach(([a, b]) => { const x = el("div", "fbox"); x.append(el("small", null, a), el("b", null, b)); grid.append(x); });
-        fc.append(el("div", "focus-name", p.nama), el("div", "focus-sub", `NIP ${p.nip} · ${p.jabatan} · ${p.pangkat}`), grid, el("span", "status " + cls, note));
-      }
-      fillBody("kgb", sortRows(S.people, "kgb", SF), (q) => {
-        const tr = el("tr"); tr.dataset.go = "kgb"; tr.dataset.v = q.nip; if (q.nip === D.focus) tr.className = "focus";
-        const [note, cls] = kgbNote(q);
-        tds(tr, [q.nama, q.nip, fmtDate(q.kgb), fmtDate(q.kgbNext)]); tr.append(suratTd(q)); tds(tr, [q.kgbGap]);
-        const td = el("td"); td.append(el("span", "status " + cls, note)); tr.append(td);
-        tds(tr, [fmtDate(q.kp), fmtDate(q.kpNext)]);
-        return tr;
-      });
-    }
-  }
-
-  /* ---------------- data loading (hanya-baca) ---------------- */
-  function setLive(state, text) {
-    const pill = $("#live-pill"); pill.classList.toggle("on", state === true); pill.classList.toggle("warn", state === "warn");
-    $("#live-text").textContent = text;
-  }
-  function setSource(meta) {
-    $("#src-dot").className = "source-dot" + (meta ? " on" : " warn");
-    $("#src-file").textContent = meta ? `${meta.source || "Profiling Pegawai"} · sheet ${meta.sheet || "-"}` : "Data belum tersedia";
-    $("#src-meta").textContent = meta
-      ? `Diperbarui ${meta.updated ? meta.updated.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "—"} oleh admin. Dicek ulang tiap ${CONFIG.pollMs / 60000} menit.`
-      : "Hubungi admin SDM untuk memperbarui data.";
-  }
-  function flash() { const c = $("#content"); if (c.animate) c.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 450 }); }
-
-  let lastStamp = "";
-  async function load() {
-    try {
-      const r = await fetch(CONFIG.dataFile + "?t=" + Date.now(), { cache: "no-store" });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const doc = await r.json();
-      const stamp = (doc.generated_at || "") + ":" + (doc.rows || []).length;
-      if (stamp === lastStamp) { setLive(true, "Online · data terkini"); return; }
-      lastStamp = stamp;
-      S.people = (doc.rows || doc.data || doc).map(fromRow);
-      S.sheet = doc.sheet || ""; S.fileName = doc.source || ""; S.modified = doc.generated_at ? new Date(doc.generated_at) : null;
-      render(); flash();
-      setSource({ source: doc.source, sheet: doc.sheet, updated: S.modified });
-      setLive(true, "Online · data terkini");
-    } catch (e) {
-      console.error(e);
-      if (!S.people.length) { render(); setSource(null); }
-      setLive("warn", location.protocol === "file:" ? "Buka lewat GitHub Pages / server" : "Data gagal dimuat");
-    }
-  }
-
-  /* ---------------- events ---------------- */
-  $("#nav-reload").addEventListener("click", (e) => { e.preventDefault(); lastStamp = ""; load(); });
-  $("#search").addEventListener("input", (e) => { S.query = e.target.value; if (S.people.length) renderTable(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "/" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); $("#search").focus(); } });
-  ["#f-unit", "#f-kel"].forEach((s) => $(s).addEventListener("change", renderTable));
-  document.querySelectorAll("#content .tbl th[data-sort]").forEach((th) => th.addEventListener("click", () => {
-    const k = th.dataset.sort; S.sort = { key: k, asc: S.sort.key === k ? !S.sort.asc : true }; renderTable();
-  }));
-  // rincian: urut, cari, klik interaktif
-  document.querySelectorAll(".dtbl th[data-sort]").forEach((th) => th.addEventListener("click", () => {
-    const t = th.closest(".dtbl").dataset.t, k = th.dataset.sort, s = D.sort[t];
-    D.sort[t] = { key: k, asc: s.key === k ? !s.asc : true }; renderDetail();
-  }));
-  document.querySelectorAll(".tsearch").forEach((i) => i.addEventListener("input", () => { D.q[i.dataset.t] = i.value; renderDetail(); }));
-  document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-go]");
-    if (!t || !S.people.length) return;
-    e.preventDefault(); tip.hidden = true; go(t);
+  each('.sd', (root) => {
+    root.addEventListener('click', (e) => { const t = e.target.closest('[data-go]'); if (t && root.contains(t)) go(t); });
+    root.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-go][tabindex]')) { e.preventDefault(); go(e.target); } });
   });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && D.view === "detail") { D.view = "main"; showView(); } });
-  // nav highlight
-  document.querySelectorAll(".nav a[href^='#']").forEach((a) => a.addEventListener("click", () => {
-    if (a.getAttribute("href") === "#") return;
-    if (D.view === "detail") { D.view = "main"; showView(); }
-    document.querySelectorAll(".nav a").forEach((x) => x.classList.remove("active")); a.classList.add("active");
-  }));
-  // cek data baru & perbarui hitungan hari
-  setInterval(() => { if (!document.hidden) load(); }, CONFIG.pollMs);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 
-  load();
+  // ---------- bantu gambar ----------
+  const ready = (el, ids) => {
+    const bad = ids.map((id) => dash.data(id)).find((d) => d.status !== 'ok');
+    if (!bad) return true;
+    if (bad.status === 'error') el.replaceChildren(mk(el.tagName === 'UL' ? 'li' : 'div', 'sd-fail', 'Data gagal dimuat'));
+    else if (['TBODY', 'UL', 'SELECT'].includes(el.tagName)) el.replaceChildren(); else el.replaceChildren('—');
+    return false;
+  };
+  const tipFor = (box) => { const t = mk('div', 'sd-tip'); t.hidden = true; box.append(t); return t; };
+  const hover = (node, box, tip, text) => {
+    node.addEventListener('mousemove', (e) => {
+      tip.textContent = text; tip.hidden = false;
+      const r = box.getBoundingClientRect();
+      const x = Math.max(0, Math.min(e.clientX - r.left + 12, r.width - tip.offsetWidth - 4)), y = e.clientY - r.top - 34;
+      tip.style.left = x + 'px'; tip.style.top = (y < 0 ? e.clientY - r.top + 14 : y) + 'px';
+    });
+    node.addEventListener('mouseleave', () => { tip.hidden = true; });
+  };
+  const OK = ['Terjadwal', 'Sesuai', 'Angka kredit cukup'], BAD = ['Perlu cek', 'Jadwal sudah lewat'], NET = ['Pangkat puncak'];
+  const lencana = (s) => mk('span', 'sd-st' + (OK.includes(s) ? ' ok' : BAD.includes(s) ? ' bad' : NET.includes(s) ? ' net' : ''), s || '');
+  const kotak = (isi) => { const g = mk('div', 'sd-focus'); isi.forEach(([a, b, cls]) => { const x = mk('div', 'sd-fbox ' + (cls || '')); x.append(mk('small', null, a), b instanceof Node ? b : mk('b', null, b)); g.append(x); }); return g; };
+  const dl = (isi) => { const d = mk('dl'); isi.forEach(([k, v]) => d.append(mk('dt', null, k), mk('dd', null, v || '—'))); return d; };
+
+  // ---------- angka tunggal ----------
+  [['t-total','ringkas','total'],['t-kgb','agenda_jumlah','kgb'],['t-kp','agenda_jumlah','kp'],['n-kgb','agenda_jumlah','kgb'],['n-kp','agenda_jumlah','kp'],
+   ['k-total','ringkas','total'],['k-laki','ringkas','laki'],['k-perempuan','ringkas','perempuan'],['k-str','ringkas','struktural'],['k-str-p','ringkas','pct_struktural'],
+   ['k-fun','ringkas','fungsional'],['k-pel','ringkas','pelaksana'],['k-pel-p','ringkas','pct_pelaksana'],['g-pct','ringkas','pct_s1'],['age-avg','ringkas','rata_usia'],
+   ['r-jenis','agenda','jenis_lengkap'],['r-nama','agenda','nama'],['r-tgl','agenda','tanggal_label'],['r-hari','agenda','hari_lagi'],
+   ['u-hari','ultah_terdekat','hari_lagi'],['u-nama','ultah_terdekat','nama'],['u-tgl','ultah_terdekat','tanggal_label'],['u-unit','ultah_terdekat','unit_singkat']]
+  .forEach(([name, id, field]) => dash.draw(name, (el) => {
+    const d = dash.data(id), r = d.status === 'ok' && d.data[0];
+    el.textContent = r && r[field] != null ? (field === 'nama' ? sk(r[field]) : String(r[field])) : '—';
+  }));
+
+  dash.draw('k-rumpun', (el) => {
+    if (!ready(el, ['per_rumpun'])) return;
+    el.replaceChildren(...dash.data('per_rumpun').data.map((r) => { const b = mk('button', 'sd-chip', r.jumlah + ' ' + r.singkat); b.dataset.go = 'rumpun'; b.dataset.v = r.rumpun; b.title = r.rumpun; return b; }));
+  });
+
+  // ---------- pengingat & agenda ----------
+  const agenda = (jenis) => (el) => {
+    if (!ready(el, ['agenda'])) return;
+    const rows = dash.data('agenda').data.filter((r) => r.jenis === jenis);
+    el.replaceChildren(...rows.slice(0, 5).map((r) => {
+      const li = mk('li'), b = mk('div', 'sd-li'); li.dataset.go = jenis === 'KGB' ? 'kgb' : 'orang'; li.dataset.v = r.nip; li.tabIndex = 0;
+      b.append(mk('b', null, sk(r.nama)), mk('span', null, r.tanggal_label + (r.surat ? ' · surat ' + r.surat.toLowerCase() : '')));
+      li.append(b, mk('span', 'sd-hari' + (r.hari_lagi <= 90 ? ' dekat' : ''), r.hari_lagi + ' hari')); return li;
+    }));
+    if (!rows.length) el.append(mk('li', 'sd-note', 'Tidak ada dalam 6 bulan ke depan.'));
+    if (rows.length > 5) { const li = mk('li', 'sd-lagi', '+ ' + (rows.length - 5) + ' lagi'); li.dataset.go = 'hal'; li.dataset.v = jenis.toLowerCase(); el.append(li); }
+  };
+  dash.draw('ag-kgb', agenda('KGB')); dash.draw('ag-kp', agenda('KP'));
+
+  // ---------- pimpinan ----------
+  dash.draw('kepala', (el) => {
+    if (!ready(el, ['pegawai_kgb', 'kp'])) return;
+    const p = dash.data('pegawai_kgb').data.find((x) => /^Kepala Kantor/.test(x.jabatan)); if (!p) { el.replaceChildren(); return; }
+    const k = dash.data('kp').data.find((x) => x.nip === p.nip) || {};
+    const isi = mk('div', 'sd-kisi'), kp = mk('div', 'sd-kp'), b = mk('button', 'sd-btn', 'Profil lengkap');
+    orang(b, p); kp.append(mk('b', null, 'Kenaikan pangkat '), lencana(k.status), mk('p', null, p.kp_alasan));
+    isi.append(mk('span', 'sd-jab', p.jabatan), mk('h3', null, p.nama), mk('p', 'sd-tugas', p.tugas),
+      dl([['NIP', p.nip], ['Pangkat', p.pangkat], ['Pendidikan', p.pendidikan], ['TMT jabatan', fmt(p.tmt_jabatan)], ['Homebase', p.kota_homebase], ['KGB berikutnya', fmt(p.kgb_berikutnya)]]), kp, b);
+    el.replaceChildren(foto(p, 'xl'), isi);
+  });
+  dash.draw('pejabat', (el) => {
+    if (!ready(el, ['pegawai_kgb'])) return;
+    el.replaceChildren(...dash.data('pegawai_kgb').data.filter((p) => p.kelompok === 'Struktural' && !/^Kepala Kantor/.test(p.jabatan)).map((p) => {
+      const c = orang(mk('button', 'sd-card sd-click sd-pjb'), p), t = mk('span');
+      t.append(mk('b', null, sk(p.nama)), mk('small', null, p.jabatan), mk('small', 'sd-muted', p.pangkat)); c.append(foto(p, 'md'), t); return c;
+    }));
+  });
+
+  // ---------- struktur organisasi ----------
+  const simpul = (p, cls) => { const b = orang(mk('button', 'sd-simpul ' + (cls || '')), p), t = mk('span'); t.append(mk('b', null, sk(p.nama)), mk('small', null, p.kelompok === 'Pelaksana' ? p.pangkat : p.jabatan)); if (p.tugas_belajar) t.append(mk('small', 'sd-tb', 'Tugas belajar')); b.append(foto(p, cls === 'utama' ? 'lg' : cls === 'kasi' ? 'md' : 'sm'), t); return b; };
+  dash.draw('bagan', (el) => {
+    if (!ready(el, ['pegawai_kgb'])) return;
+    const P = dash.data('pegawai_kgb').data, kep = P.find((p) => /^Kepala Kantor/.test(p.jabatan));
+    const atas = mk('div', 'sd-atas'); if (kep) atas.append(simpul(kep, 'utama'));
+    const kol = mk('div', 'sd-kolom');
+    P.filter((p) => p.kelompok === 'Struktural' && p !== kep).forEach((k) => {
+      const c = mk('div', 'sd-seksi'); c.append(mk('h3', null, k.unit), simpul(k, 'kasi'), ...P.filter((p) => p.unit === k.unit && p.kelompok === 'Pelaksana').map((p) => simpul(p))); kol.append(c);
+    });
+    const jf = mk('div', 'sd-seksi sd-jf'), isi = mk('div', 'sd-jfisi');
+    isi.append(...P.filter((p) => p.kelompok === 'Fungsional').map((p) => simpul(p))); jf.append(mk('h3', null, 'Kelompok Jabatan Fungsional'), isi);
+    el.replaceChildren(atas, kol, jf);
+  });
+
+  // ---------- grafik ----------
+  dash.draw('unit-chart', (el) => {
+    if (!ready(el, ['per_unit'])) return;
+    const rows = dash.data('per_unit').data; el.replaceChildren();
+    const tip = tipFor(el), max = Math.max(...rows.map((r) => r.jumlah)), total = rows.reduce((a, r) => a + r.jumlah, 0);
+    rows.forEach((r) => {
+      const c = mk('div', 'sd-pc'), p = mk('div', 'sd-pill' + (r.jumlah === max ? ' top' : '')); Object.assign(c.dataset, { go: 'unit', v: r.unit }); c.tabIndex = 0;
+      p.style.height = Math.max(12, r.jumlah / max * 100) + '%'; p.append(mk('i', null, String(r.jumlah))); c.append(p, mk('div', 'sd-pl', r.unit_singkat));
+      hover(c, el, tip, r.unit + ': ' + r.jumlah + ' pegawai (' + Math.round(r.jumlah / total * 100) + '%)'); el.insertBefore(c, tip);
+    });
+  });
+  const GC = ['#0f3d2a', '#2f8f5b', '#a9b8af'];
+  dash.draw('gauge', (el) => {
+    if (!ready(el, ['pendidikan_grup'])) return;
+    const rows = dash.data('pendidikan_grup').data, n = rows.reduce((a, r) => a + r.jumlah, 0) || 1, NS = 'http://www.w3.org/2000/svg';
+    el.replaceChildren(); const tip = tipFor(el), svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 240 135');
+    const t = (a) => [(120 + 80 * Math.cos(Math.PI * (1 - a))).toFixed(2), (122 - 80 * Math.sin(Math.PI * (1 - a))).toFixed(2)];
+    let acc = 0;
+    rows.forEach((r, i) => {
+      if (!r.jumlah) return;
+      const a0 = acc / n + (acc ? .008 : 0); acc += r.jumlah;
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('d', 'M' + t(a0) + ' A80,80 0 0 1 ' + t(acc / n)); path.setAttribute('fill', 'none'); path.setAttribute('stroke', GC[i]); path.setAttribute('stroke-width', 30);
+      hover(path, el, tip, r.kelompok + ': ' + r.jumlah + ' pegawai'); svg.append(path);
+    });
+    el.insertBefore(svg, tip);
+  });
+  dash.draw('gauge-legend', (el) => {
+    if (!ready(el, ['pendidikan_grup'])) return;
+    el.replaceChildren(...dash.data('pendidikan_grup').data.map((r, i) => { const s = mk('span'), d = mk('i'); d.style.background = GC[i]; s.append(d, r.kelompok + ' (' + r.jumlah + ')'); return s; }));
+  });
+  ['hb-gol', 'hb-edu', 'hb-gen', 'hb-usia', 'hb-masa', 'hb-kel', 'hb-jk', 'hb-asal', 'hb-prov'].forEach((name) => dash.draw(name, (el) => {
+    if (!ready(el, ['komposisi'])) return;
+    const rows = dash.data('komposisi').data.filter((r) => r.dimensi === el.dataset.dim), total = rows.reduce((a, r) => a + r.jumlah, 0), max = Math.max(1, ...rows.map((r) => r.jumlah));
+    el.replaceChildren(); const tip = tipFor(el);
+    rows.forEach((r) => {
+      const row = mk('div', 'sd-hr'), tr = mk('div', 'tr'), fl = mk('div', 'fl'), lab = r.dimensi === 'Golongan' ? 'Gol. ' + r.kategori : { L: 'Laki-laki', P: 'Perempuan' }[r.kategori] || r.kategori;
+      Object.assign(row.dataset, { go: 'f', k: r.kolom, v: r.kategori, dim: r.dimensi, label: r.dimensi === 'Golongan' ? r.kategori : r.dimensi === 'Jenis kelamin' ? lab.toLowerCase() : lab }); row.tabIndex = 0;
+      fl.style.width = (r.jumlah / max * 100) + '%'; tr.append(fl); row.append(mk('div', 'k', lab), tr, mk('div', 'v', String(r.jumlah)));
+      hover(row, el, tip, lab + ': ' + r.jumlah + ' pegawai (' + Math.round(r.jumlah / total * 100) + '%)'); el.insertBefore(row, tip);
+    });
+  }));
+
+  // ---------- pencarian atas ----------
+  const CARI = ['nama', 'nip', 'jabatan', 'uraian_jabatan', 'unit', 'unit_singkat', 'ruang', 'pendidikan', 'kota_homebase', 'generasi'];
+  const cocok = (p, q) => { const t = CARI.map((f) => p[f]).join(' ').toLowerCase(), d = String(p.nip || '').replace(/\D/g, ''); return q.toLowerCase().trim().split(/\s+/).every((w) => t.includes(w) || (/^\d+$/.test(w) && d.includes(w))) || (/^[\d\s]+$/.test(q) && d.includes(q.replace(/\s/g, ''))); };
+  dash.draw('cari-hasil', (el) => {
+    const q = (V.q.global || '').trim(); el.classList.toggle('buka', !!q); if (!q) { el.replaceChildren(); return; }
+    if (!ready(el, ['pegawai_kgb'])) return;
+    const rows = dash.data('pegawai_kgb').data.filter((p) => cocok(p, q));
+    el.replaceChildren(...rows.slice(0, 8).map((p) => { const b = orang(mk('button'), p), t = mk('span'); t.append(mk('b', null, p.nama), mk('small', null, p.jabatan + ' · ' + p.nip)); b.append(foto(p, 'sm'), t); return b; }),
+      mk('p', 'sd-note', rows.length ? (rows.length > 8 ? '8 dari ' + rows.length + ' pegawai. Ketik lebih lengkap untuk mempersempit.' : rows.length + ' pegawai ditemukan') : 'Tidak ada pegawai yang cocok dengan "' + q + '".'));
+  });
+  each('.sd-global', (i) => {
+    i.addEventListener('input', () => { V.q.global = i.value; dash.draw('cari-hasil'); });
+    i.addEventListener('keydown', (e) => { if (e.key === 'Escape') tutupCari(); if (e.key === 'Enter') { const b = i.parentElement.querySelector('[data-go]'); if (b) go(b); } });
+  });
+  document.addEventListener('click', (e) => { if (V.q.global && !e.target.closest('.sd-cari')) tutupCari(); });
+
+  // ---------- ceklis surat KGB (hanya pemilik dashboard Claude) ----------
+  const segarkan = () => ['surat-msg', 'tb-utama', 'tb-kgb', 'kgb-focus'].forEach((n) => dash.draw(n));
+  if (ADA) claude.use('user').then(async (u) => { V.pemilik = u ? await u.isOwner() : false; segarkan(); }).catch(() => { V.pemilik = false; });
+  const simpanSurat = async (p, kirim) => {
+    const d = new Date(), dua = (n) => String(n).padStart(2, '0');
+    try {
+      const db = await claude.use('db');
+      if (!db || !V.pemilik) throw new Error('tidak berhak');
+      const ref = db.doc('data/kgb/surat/' + p.nip.replace(/\D/g, '') + '_' + p.surat_tmt);
+      if (kirim) await ref.set({ nip: p.nip, tmt: p.surat_tmt, dikirim: d.getFullYear() + '-' + dua(d.getMonth() + 1) + '-' + dua(d.getDate()) });
+      else await ref.delete();
+      V.pesan = kirim ? 'Surat KGB ' + sk(p.nama) + ' (TMT ' + fmt(p.surat_tmt) + ') tercatat terkirim. KGB berikutnya maju 2 tahun.' : 'Ceklis surat KGB ' + sk(p.nama) + ' dibatalkan. Jadwal KGB kembali ke TMT ' + fmt(p.surat_tmt) + '.';
+      V.batal = kirim ? p : null;
+    } catch { V.pesan = 'Ceklis ' + sk(p.nama) + ' tidak tersimpan. Coba lagi.'; V.batal = null; }
+    segarkan();
+  };
+  dash.draw('surat-msg', (el) => {
+    el.replaceChildren(V.pesan || '');
+    if (V.batal) { const p = V.batal, b = mk('button', null, 'Batalkan'); b.addEventListener('click', () => { b.disabled = true; simpanSurat(p, false); }); el.append(b); }
+  });
+  const ceklis = (p) => {
+    if (!ADA) return mk('span', p.surat_status === 'perlu' ? 'sd-st' : p.surat_status === 'terkirim' ? 'sd-st ok' : 'sd-muted', p.surat_ket);
+    const l = mk('label', 'sd-surat'), i = mk('input');
+    i.type = 'checkbox'; i.checked = p.surat_status === 'terkirim'; i.disabled = !V.pemilik || !p.surat_bisa;
+    i.setAttribute('aria-label', 'Surat KGB ' + p.nama + ' sudah dikirim'); if (p.surat_status === 'perlu') l.title = 'Untuk KGB TMT ' + fmt(p.surat_tmt);
+    l.append(i, mk('span', null, p.surat_ket)); l.addEventListener('click', (e) => e.stopPropagation());
+    i.addEventListener('change', () => { i.disabled = true; simpanSurat(p, i.checked); });
+    return l;
+  };
+
+  // ---------- tabel ----------
+  const NUM = ['usia', 'masa_kerja_satker_thn', 'urut'], RNG = ['I', 'II', 'III', 'IV'], EDU = ['SMP', 'SMA', 'D1', 'D2', 'D3', 'D4', 'S1', 'S2', 'S3'];
+  const nilai = (p, k) => (NUM.includes(k) ? Number(p[k]) : k === 'ruang' ? RNG.indexOf(String(p.ruang).split('.')[0]) + String(p.ruang).split('.')[1] : k === 'pendidikan' ? EDU.indexOf(p[k]) : p[k]);
+  const susun = (rows, t) => {
+    const q = (V.q[t] || '').trim(), s = V.sort[t] || { key: t === 'kgb' ? 'kgb_berikutnya' : 'urut', asc: true };
+    return rows.filter((p) => !q || cocok(p, q)).sort((a, b) => { const x = nilai(a, s.key), y = nilai(b, s.key); if (x === y) return a.urut - b.urut; if (x === '' || x == null) return 1; if (y === '' || y == null) return -1; return (x < y ? -1 : 1) * (s.asc ? 1 : -1); });
+  };
+  const sel = (tr, isi) => { isi.forEach((x) => { if (x instanceof HTMLTableCellElement) tr.append(x); else { const td = mk('td'); td.append(x instanceof Node ? x : x == null || x === '' ? '—' : String(x)); tr.append(td); } }); return tr; };
+  const tabel = (name, t, ids, saring, baris) => dash.draw(name, (el) => { if (!ready(el, ids)) return; el.replaceChildren(...susun(dash.data(ids[0]).data.filter(saring), t).map(baris)); });
+  const peta = (id) => new Map(dash.data(id).data.map((r) => [r.nip, r]));
+
+  dash.draw('f-unit', (el) => { if (!ready(el, ['per_unit'])) return; el.replaceChildren(new Option('Semua unit', ''), ...dash.data('per_unit').data.map((r) => new Option(r.unit))); el.value = V.f.unit || ''; });
+  each('.sd-filter', (s) => s.addEventListener('change', () => { V.f[s.dataset.f] = s.value; dash.draw('tb-utama'); }));
+  tabel('tb-utama', 'utama', ['pegawai_kgb', 'kgb_cek'], (p) => Object.entries(V.f).every(([k, v]) => !v || p[k] === v),
+    (p) => sel(orang(mk('tr'), p), [nama(p), nip(p), p.jabatan, p.unit_singkat, p.pangkat, p.pendidikan, p.kota_homebase, fmt(p.kgb_berikutnya), ceklis(p), lencana((peta('kgb_cek').get(p.nip) || {}).status)]));
+  tabel('tb-daftar', 'daftar', ['pegawai_kgb'], (p) => pick(p), (p) => sel(orang(mk('tr'), p), [nama(p), nip(p), p.jabatan, p.unit, p.pangkat]));
+  tabel('tb-komposisi', 'komposisi', ['pegawai_kgb'], (p) => pick(p), (p) => sel(orang(mk('tr'), p), [nama(p), nip(p), p.jabatan, p.pangkat, p.pendidikan, p.generasi, p.usia, p.masa_kerja_satker, p.kota_homebase]));
+  tabel('tb-kp', 'kp', ['kp', 'pegawai_kgb'], (p) => !V.kpf || p.status === V.kpf, (k) => { const p = peta('pegawai_kgb').get(k.nip) || k; return sel(orang(mk('tr'), k), [nama(p), k.jabatan, k.pangkat, k.berikutnya, lencana(k.status), k.ket]); });
+  dash.draw('kp-chips', (el) => { if (!ready(el, ['kp_ringkas'])) return; el.replaceChildren(...dash.data('kp_ringkas').data.map((r) => { const b = mk('button', 'sd-saring' + (V.kpf === r.status ? ' on' : '')); b.append(mk('b', null, String(r.jumlah)), ' ' + r.status); b.setAttribute('aria-pressed', V.kpf === r.status); b.dataset.go = 'kpf'; b.dataset.v = r.status; return b; })); });
+  dash.draw('tb-abk', (el) => { if (!ready(el, ['per_unit'])) return; el.replaceChildren(...dash.data('per_unit').data.map((r) => sel(mk('tr'), [r.unit, r.jumlah, mk('span', 'sd-muted', 'Menunggu data'), mk('span', 'sd-muted', '—')]))); });
+
+  // ---------- KGB ----------
+  const dicek = () => { const P = dash.data('pegawai_kgb').data, a = dash.data('agenda').data.find((r) => r.jenis === 'KGB'); return P.find((p) => p.nip === V.cek) || P.find((p) => a && p.nip === a.nip) || P[0]; };
+  dash.draw('kgb-focus', (el) => {
+    if (!ready(el, ['pegawai_kgb', 'kgb_cek', 'agenda'])) return;
+    const p = dicek(), c = peta('kgb_cek').get(p.nip) || {}, atas = mk('div', 'sd-cekatas'), t = mk('div'), b = mk('button', 'sd-btn ghost', 'Profil lengkap');
+    t.append(mk('span', 'sd-glab', V.cek ? 'Sedang dicek' : 'Sedang dicek · KGB terdekat'), mk('div', 'sd-ceknama', p.nama), mk('div', 'sd-fsub', 'NIP ' + p.nip + ' · ' + p.jabatan + ' · ' + p.pangkat)); atas.append(foto(p, 'lg'), t, orang(b, p));
+    el.replaceChildren(atas, kotak([['KGB terakhir', fmt(p.kgb_terakhir)], ['KGB berikutnya', fmt(p.kgb_berikutnya), 'kuat'], ['Jarak', c.selisih_bulan != null ? c.selisih_bulan + ' bulan' : '—'], ['Catatan', lencana(c.catatan)], ['Surat KGB', ceklis(p)]]));
+  });
+  tabel('tb-kgb', 'kgb', ['pegawai_kgb', 'kgb_cek', 'agenda'], () => true, (p) => {
+    const tr = mk('tr'), n = nama(p); tr.dataset.go = 'kgb'; tr.dataset.v = p.nip; if (p.nip === dicek().nip) { tr.className = 'focus'; n.append(mk('em', 'sd-tanda', 'Sedang dicek')); }
+    return sel(tr, [n, nip(p), p.jabatan, fmt(p.kgb_terakhir), fmt(p.kgb_berikutnya), ceklis(p), lencana((peta('kgb_cek').get(p.nip) || {}).catatan)]);
+  });
+
+  // ---------- rincian & profil ----------
+  dash.draw('d-title', (el) => { el.textContent = V.judul || '—'; });
+  dash.draw('d-count', (el) => { const d = dash.data('pegawai_kgb'); el.textContent = d.status === 'ok' && V.mode ? String(d.data.filter(pick).length) : '—'; });
+  dash.draw('profil-cards', (el) => {
+    if (!ready(el, ['pegawai_kgb'])) return;
+    el.replaceChildren(...dash.data('pegawai_kgb').data.filter(pick).map((p) => {
+      const c = orang(mk('article', 'sd-prof sd-click'), p), top = mk('div', 'top'), who = mk('div'); c.tabIndex = 0;
+      who.append(mk('div', 'nm', p.nama), mk('div', 'nip', 'NIP ' + p.nip)); top.append(foto(p, 'md'), who);
+      c.append(top, mk('div', 'sd-jab', uraian(p)), dl([['Unit', p.unit], ['Pangkat', p.pangkat], ['Pendidikan', p.pendidikan], ['Usia', p.usia + ' tahun · ' + p.generasi], ['Homebase', p.kota_homebase], ['KGB berikutnya', fmt(p.kgb_berikutnya)], ['KP', p.kp_jadwal ? fmt(p.kp_jadwal) : p.kp_status]])); return c;
+    }));
+  });
+  dash.draw('profil-besar', (el) => {
+    if (!ready(el, ['pegawai_kgb', 'kp', 'kgb_cek'])) return;
+    const p = dash.data('pegawai_kgb').data.find((x) => x.nip === V.orang); if (!p) { el.replaceChildren(mk('p', 'sd-note', 'Pilih pegawai dari pencarian atau daftar pegawai.')); return; }
+    const k = peta('kp').get(p.nip), c = peta('kgb_cek').get(p.nip);
+    const a = mk('article', 'sd-card sd-kepala'), isi = mk('div', 'sd-kisi');
+    isi.append(mk('span', 'sd-jab', p.jabatan), mk('h1', null, p.nama), dl([['NIP', p.nip], ['Unit', p.unit], ['Pangkat', p.pangkat], ['Pendidikan', p.pendidikan], ['Peringkat jabatan', p.peringkat], ['TMT jabatan', fmt(p.tmt_jabatan)], ['Masa kerja di satker', p.masa_kerja_satker], ['Usia', p.usia + ' tahun · ' + p.generasi], ['Homebase', p.kota_homebase]]));
+    a.append(foto(p, 'xl'), isi);
+    const u = mk('article', 'sd-card'); u.append(mk('h3', null, 'Uraian jabatan')); if (uraian(p) !== p.jabatan) u.append(mk('p', 'sd-jab', uraian(p))); u.append(mk('p', 'sd-tugas', p.tugas), mk('p', 'sd-note', 'PMK 154/PMK.01/2021 ' + p.tugas_dasar));
+    const g = mk('article', 'sd-card sd-emas'), bt = mk('button', 'sd-btn ghost', 'Cek KGB'); bt.dataset.go = 'kgb'; bt.dataset.v = p.nip;
+    g.append(mk('h3', null, 'Kenaikan gaji berkala'), kotak([['KGB terakhir', fmt(p.kgb_terakhir)], ['KGB berikutnya', fmt(p.kgb_berikutnya), 'kuat'], ['Catatan', lencana(c.catatan)]]), bt);
+    const n = mk('article', 'sd-card sd-emas'), h = mk('h3', null, 'Kenaikan pangkat '); h.append(lencana(k.status));
+    n.append(h, kotak([['Pangkat sekarang, sejak ' + fmt(p.kp_terakhir), p.pangkat], [k.status === 'Pangkat puncak' ? 'Batas pangkat' : 'Pangkat berikutnya', k.status === 'Pangkat puncak' ? k.batas : k.berikutnya, 'kuat'], ['Jadwal', k.ket]]));
+    if (k.ak != null && k.ak_perlu) { const b = mk('div', 'sd-ak'), f = mk('i'); f.style.width = Math.min(100, k.ak / k.ak_perlu * 100) + '%'; b.append(f); n.append(b); }
+    n.append(dl([['Alasan', p.kp_alasan], [k.status === 'Pangkat puncak' ? 'Agar naik' : 'Syarat', p.kp_syarat], ['Dasar hukum', p.kp_dasar]]));
+    const r = mk('div', 'sd-dua'); r.append(u, g); el.replaceChildren(a, r, n);
+  });
+
+  // ---------- kotak saring & urut ----------
+  const TB = { utama: 'tb-utama', daftar: 'tb-daftar', komposisi: 'tb-komposisi', kgb: 'tb-kgb', kp: 'tb-kp' };
+  each('.sd-search', (i) => i.addEventListener('input', () => { V.q[i.dataset.t] = i.value; dash.draw(TB[i.dataset.t]); }));
+  each('.sd-t th button', (b) => b.addEventListener('click', () => {
+    const t = b.dataset.t, k = b.dataset.sort, s = V.sort[t] || { key: 'urut', asc: true }; V.sort[t] = { key: k, asc: s.key === k ? !s.asc : true };
+    b.closest('tr').querySelectorAll('th').forEach((th) => th.removeAttribute('aria-sort')); b.parentElement.setAttribute('aria-sort', V.sort[t].asc ? 'ascending' : 'descending');
+    dash.draw(TB[t]);
+  }));
+
+  const awal = location.hash.slice(1); if (HALAMAN.includes(awal)) V.view = awal;
+  show(false);
 })();
