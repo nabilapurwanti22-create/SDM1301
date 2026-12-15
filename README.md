@@ -29,6 +29,12 @@ Skrip juga mengoreksi provinsi homebase yang salah di Excel (mis. Kab. Sidoarjo 
 dan memasukkan Kepala Kantor serta pejabat fungsional (Pelelang, Penilai Pemerintah, PK APBN) ke
 unit **KPKNL Balikpapan** karena bertanggung jawab langsung kepada Kepala KPKNL.
 
+### Ceklis surat KGB
+
+Ceklis **Surat KGB** hanya diisi admin di dashboard Claude. Setelah dicentang, KGB terakhir menjadi TMT
+surat tersebut dan KGB berikutnya maju 2 tahun. Dashboard GitHub hanya menampilkan hasilnya, setelah
+Claude memperbarui `data/pegawai.json` dan file itu diunggah ke repository.
+
 ## Upload ke GitHub & aktifkan GitHub Pages
 
 1. Buat repository baru (mis. `dashboard-sdm`).

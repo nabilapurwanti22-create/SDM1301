@@ -1,5 +1,5 @@
 {
-    "generated_at":  "2026-11-05T07:55:34Z",
+    "generated_at":  "2026-12-15T03:13:28Z",
     "source":  "Profiling Pegawai KPKNL Balikpapan.xlsx",
     "sheet":  "Data 2026",
     "rows":  [
@@ -21,7 +21,7 @@
                      "kelompok_usia":  "50-54 th",
                      "generasi":  "Gen X",
                      "masa_kerja_satker":  "0 Tahun 7 Bulan",
-                     "masa_kerja_satker_thn":  0.7,
+                     "masa_kerja_satker_thn":  0.8,
                      "masa_kerja_kelompok":  "\u003c 1 th",
                      "kota_homebase":  "Kota Semarang",
                      "provinsi_homebase":  "Jawa Tengah",
@@ -30,7 +30,8 @@
                      "kgb_berikutnya":  "2027-04-01",
                      "kp_terakhir":  "2021-10-01",
                      "kp_berikutnya":  "2025-10-01",
-                     "ultah":  "08-07"
+                     "ultah":  "08-07",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19830317 200901 1 009",
@@ -50,7 +51,7 @@
                      "kelompok_usia":  "40-49 th",
                      "generasi":  "Gen Milenial",
                      "masa_kerja_satker":  "2 Tahun 2 Bulan",
-                     "masa_kerja_satker_thn":  2.2,
+                     "masa_kerja_satker_thn":  2.3,
                      "masa_kerja_kelompok":  "2-3 th",
                      "kota_homebase":  "Kota Samarinda",
                      "provinsi_homebase":  "Kalimantan Timur",
@@ -59,7 +60,8 @@
                      "kgb_berikutnya":  "2027-01-01",
                      "kp_terakhir":  "2021-04-01",
                      "kp_berikutnya":  "2025-04-01",
-                     "ultah":  "03-17"
+                     "ultah":  "03-17",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19880928 201502 1 002",
@@ -79,7 +81,7 @@
                      "kelompok_usia":  "30-39 th",
                      "generasi":  "Gen Milenial",
                      "masa_kerja_satker":  "1 Tahun 4 Bulan",
-                     "masa_kerja_satker_thn":  1.4,
+                     "masa_kerja_satker_thn":  1.5,
                      "masa_kerja_kelompok":  "1-2 th",
                      "kota_homebase":  "Kota Tangerang Selatan",
                      "provinsi_homebase":  "Banten",
@@ -88,7 +90,8 @@
                      "kgb_berikutnya":  "2027-02-01",
                      "kp_terakhir":  "2023-04-01",
                      "kp_berikutnya":  "2027-04-01",
-                     "ultah":  "09-28"
+                     "ultah":  "09-28",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19750412 199511 1 002",
@@ -108,7 +111,7 @@
                      "kelompok_usia":  "50-54 th",
                      "generasi":  "Gen X",
                      "masa_kerja_satker":  "3 Tahun 1 Bulan",
-                     "masa_kerja_satker_thn":  3.1,
+                     "masa_kerja_satker_thn":  3.2,
                      "masa_kerja_kelompok":  "3-5 th",
                      "kota_homebase":  "Kota Semarang",
                      "provinsi_homebase":  "Jawa Tengah",
@@ -117,7 +120,8 @@
                      "kgb_berikutnya":  "2027-08-01",
                      "kp_terakhir":  "2019-04-01",
                      "kp_berikutnya":  "2023-04-01",
-                     "ultah":  "04-12"
+                     "ultah":  "04-12",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19771027 200001 1 002",
@@ -137,7 +141,7 @@
                      "kelompok_usia":  "40-49 th",
                      "generasi":  "Gen X",
                      "masa_kerja_satker":  "1 Tahun 4 Bulan",
-                     "masa_kerja_satker_thn":  1.4,
+                     "masa_kerja_satker_thn":  1.5,
                      "masa_kerja_kelompok":  "1-2 th",
                      "kota_homebase":  "Kab. Garut",
                      "provinsi_homebase":  "Jawa Barat",
@@ -146,7 +150,8 @@
                      "kgb_berikutnya":  "2028-09-01",
                      "kp_terakhir":  "2021-10-01",
                      "kp_berikutnya":  "2025-10-01",
-                     "ultah":  "10-27"
+                     "ultah":  "10-27",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19760905 199603 1 001",
@@ -166,7 +171,7 @@
                      "kelompok_usia":  "50-54 th",
                      "generasi":  "Gen X",
                      "masa_kerja_satker":  "3 Tahun 1 Bulan",
-                     "masa_kerja_satker_thn":  3.1,
+                     "masa_kerja_satker_thn":  3.2,
                      "masa_kerja_kelompok":  "3-5 th",
                      "kota_homebase":  "Kota Semarang",
                      "provinsi_homebase":  "Jawa Tengah",
@@ -175,7 +180,8 @@
                      "kgb_berikutnya":  "2028-04-01",
                      "kp_terakhir":  "2015-10-01",
                      "kp_berikutnya":  "2019-10-01",
-                     "ultah":  "09-05"
+                     "ultah":  "09-05",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19751021 199903 1 003",
@@ -195,7 +201,7 @@
                      "kelompok_usia":  "50-54 th",
                      "generasi":  "Gen X",
                      "masa_kerja_satker":  "4 Tahun 1 Bulan",
-                     "masa_kerja_satker_thn":  4.1,
+                     "masa_kerja_satker_thn":  4.2,
                      "masa_kerja_kelompok":  "3-5 th",
                      "kota_homebase":  "Kota Malang",
                      "provinsi_homebase":  "Jawa Timur",
@@ -204,7 +210,8 @@
                      "kgb_berikutnya":  "2027-03-01",
                      "kp_terakhir":  "2022-04-01",
                      "kp_berikutnya":  "2026-04-01",
-                     "ultah":  "10-21"
+                     "ultah":  "10-21",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19730909 199703 2 001",
@@ -224,7 +231,7 @@
                      "kelompok_usia":  "50-54 th",
                      "generasi":  "Gen X",
                      "masa_kerja_satker":  "2 Tahun 2 Bulan",
-                     "masa_kerja_satker_thn":  2.2,
+                     "masa_kerja_satker_thn":  2.3,
                      "masa_kerja_kelompok":  "2-3 th",
                      "kota_homebase":  "Kota Pontianak",
                      "provinsi_homebase":  "Kalimantan Barat",
@@ -233,7 +240,8 @@
                      "kgb_berikutnya":  "2028-03-01",
                      "kp_terakhir":  "2024-12-01",
                      "kp_berikutnya":  "2028-12-01",
-                     "ultah":  "09-09"
+                     "ultah":  "09-09",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19750615 199703 1 002",
@@ -253,7 +261,7 @@
                      "kelompok_usia":  "50-54 th",
                      "generasi":  "Gen X",
                      "masa_kerja_satker":  "2 Tahun 2 Bulan",
-                     "masa_kerja_satker_thn":  2.2,
+                     "masa_kerja_satker_thn":  2.3,
                      "masa_kerja_kelompok":  "2-3 th",
                      "kota_homebase":  "Kota Semarang",
                      "provinsi_homebase":  "Jawa Tengah",
@@ -262,7 +270,8 @@
                      "kgb_berikutnya":  "2028-03-01",
                      "kp_terakhir":  "2024-12-01",
                      "kp_berikutnya":  "2028-12-01",
-                     "ultah":  "06-15"
+                     "ultah":  "06-15",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19840606 200602 1 002",
@@ -282,7 +291,7 @@
                      "kelompok_usia":  "40-49 th",
                      "generasi":  "Gen Milenial",
                      "masa_kerja_satker":  "2 Tahun 6 Bulan",
-                     "masa_kerja_satker_thn":  2.5,
+                     "masa_kerja_satker_thn":  2.6,
                      "masa_kerja_kelompok":  "2-3 th",
                      "kota_homebase":  "Kab. Klaten",
                      "provinsi_homebase":  "Jawa Tengah",
@@ -291,7 +300,8 @@
                      "kgb_berikutnya":  "2028-02-01",
                      "kp_terakhir":  "2025-11-01",
                      "kp_berikutnya":  "2029-11-01",
-                     "ultah":  "06-06"
+                     "ultah":  "06-06",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19831128 200412 1 001",
@@ -307,11 +317,11 @@
                      "golongan":  "III",
                      "pendidikan":  "S1",
                      "jenis_kelamin":  "L",
-                     "usia":  42,
+                     "usia":  43,
                      "kelompok_usia":  "40-49 th",
                      "generasi":  "Gen Milenial",
                      "masa_kerja_satker":  "1 Tahun 5 Bulan",
-                     "masa_kerja_satker_thn":  1.4,
+                     "masa_kerja_satker_thn":  1.5,
                      "masa_kerja_kelompok":  "1-2 th",
                      "kota_homebase":  "Kota Bandung",
                      "provinsi_homebase":  "Jawa Barat",
@@ -320,7 +330,8 @@
                      "kgb_berikutnya":  "2028-12-01",
                      "kp_terakhir":  "2025-08-01",
                      "kp_berikutnya":  "2029-08-01",
-                     "ultah":  "11-28"
+                     "ultah":  "11-28",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19880617 200912 1 004",
@@ -340,7 +351,7 @@
                      "kelompok_usia":  "30-39 th",
                      "generasi":  "Gen Milenial",
                      "masa_kerja_satker":  "1 Tahun 2 Bulan",
-                     "masa_kerja_satker_thn":  1.2,
+                     "masa_kerja_satker_thn":  1.3,
                      "masa_kerja_kelompok":  "1-2 th",
                      "kota_homebase":  "Kab. Brebes",
                      "provinsi_homebase":  "Jawa Tengah",
@@ -349,7 +360,8 @@
                      "kgb_berikutnya":  "2027-12-01",
                      "kp_terakhir":  "2023-04-01",
                      "kp_berikutnya":  "2027-04-01",
-                     "ultah":  "06-17"
+                     "ultah":  "06-17",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19931029 201902 2 003",
@@ -369,8 +381,8 @@
                      "kelompok_usia":  "30-39 th",
                      "generasi":  "Gen Milenial",
                      "masa_kerja_satker":  "2 Tahun 11 Bulan",
-                     "masa_kerja_satker_thn":  2.9,
-                     "masa_kerja_kelompok":  "2-3 th",
+                     "masa_kerja_satker_thn":  3.1,
+                     "masa_kerja_kelompok":  "3-5 th",
                      "kota_homebase":  "Kab. Magelang",
                      "provinsi_homebase":  "Jawa Tengah",
                      "asal_daerah":  "Luar daerah",
@@ -378,7 +390,8 @@
                      "kgb_berikutnya":  "2027-02-01",
                      "kp_terakhir":  "2023-04-01",
                      "kp_berikutnya":  "2027-04-01",
-                     "ultah":  "10-29"
+                     "ultah":  "10-29",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19950404 201801 2 002",
@@ -398,7 +411,7 @@
                      "kelompok_usia":  "30-39 th",
                      "generasi":  "Gen Milenial",
                      "masa_kerja_satker":  "2 Tahun 2 Bulan",
-                     "masa_kerja_satker_thn":  2.2,
+                     "masa_kerja_satker_thn":  2.3,
                      "masa_kerja_kelompok":  "2-3 th",
                      "kota_homebase":  "Kab. Penajam Paser Utara",
                      "provinsi_homebase":  "Kalimantan Timur",
@@ -407,7 +420,8 @@
                      "kgb_berikutnya":  "2028-01-01",
                      "kp_terakhir":  "2022-04-01",
                      "kp_berikutnya":  "2026-04-01",
-                     "ultah":  "04-04"
+                     "ultah":  "04-04",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19960928 201812 1 002",
@@ -427,8 +441,8 @@
                      "kelompok_usia":  "30-39 th",
                      "generasi":  "Gen Milenial",
                      "masa_kerja_satker":  "2 Tahun 11 Bulan",
-                     "masa_kerja_satker_thn":  2.9,
-                     "masa_kerja_kelompok":  "2-3 th",
+                     "masa_kerja_satker_thn":  3.1,
+                     "masa_kerja_kelompok":  "3-5 th",
                      "kota_homebase":  "Kab. Kediri",
                      "provinsi_homebase":  "Jawa Timur",
                      "asal_daerah":  "Luar daerah",
@@ -436,7 +450,8 @@
                      "kgb_berikutnya":  "2028-12-01",
                      "kp_terakhir":  "2023-04-01",
                      "kp_berikutnya":  "2027-04-01",
-                     "ultah":  "09-28"
+                     "ultah":  "09-28",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19870623 200812 1 002",
@@ -456,8 +471,8 @@
                      "kelompok_usia":  "30-39 th",
                      "generasi":  "Gen Milenial",
                      "masa_kerja_satker":  "0 Tahun 10 Bulan",
-                     "masa_kerja_satker_thn":  0.9,
-                     "masa_kerja_kelompok":  "\u003c 1 th",
+                     "masa_kerja_satker_thn":  1,
+                     "masa_kerja_kelompok":  "1-2 th",
                      "kota_homebase":  "Kota Bandung",
                      "provinsi_homebase":  "Jawa Barat",
                      "asal_daerah":  "Luar daerah",
@@ -465,7 +480,8 @@
                      "kgb_berikutnya":  "2028-12-01",
                      "kp_terakhir":  "2025-04-01",
                      "kp_berikutnya":  "2029-04-01",
-                     "ultah":  "06-23"
+                     "ultah":  "06-23",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19720428 199903 1 001",
@@ -485,7 +501,7 @@
                      "kelompok_usia":  "50-54 th",
                      "generasi":  "Gen X",
                      "masa_kerja_satker":  "0 Tahun 4 Bulan",
-                     "masa_kerja_satker_thn":  0.3,
+                     "masa_kerja_satker_thn":  0.5,
                      "masa_kerja_kelompok":  "\u003c 1 th",
                      "kota_homebase":  "Kota Balikpapan",
                      "provinsi_homebase":  "Kalimantan Timur",
@@ -494,7 +510,8 @@
                      "kgb_berikutnya":  "2028-03-01",
                      "kp_terakhir":  "2019-04-01",
                      "kp_berikutnya":  "2023-04-01",
-                     "ultah":  "04-28"
+                     "ultah":  "04-28",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19690715 199703 2 003",
@@ -514,7 +531,7 @@
                      "kelompok_usia":  "55+ th",
                      "generasi":  "Gen X",
                      "masa_kerja_satker":  "4 Tahun 3 Bulan",
-                     "masa_kerja_satker_thn":  4.3,
+                     "masa_kerja_satker_thn":  4.4,
                      "masa_kerja_kelompok":  "3-5 th",
                      "kota_homebase":  "Kota Balikpapan",
                      "provinsi_homebase":  "Kalimantan Timur",
@@ -523,7 +540,8 @@
                      "kgb_berikutnya":  "2028-03-01",
                      "kp_terakhir":  "2016-04-01",
                      "kp_berikutnya":  "2020-04-01",
-                     "ultah":  "07-15"
+                     "ultah":  "07-15",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19710126 199703 2 001",
@@ -543,7 +561,7 @@
                      "kelompok_usia":  "55+ th",
                      "generasi":  "Gen X",
                      "masa_kerja_satker":  "4 Tahun 3 Bulan",
-                     "masa_kerja_satker_thn":  4.3,
+                     "masa_kerja_satker_thn":  4.4,
                      "masa_kerja_kelompok":  "3-5 th",
                      "kota_homebase":  "Kota Balikpapan",
                      "provinsi_homebase":  "Kalimantan Timur",
@@ -552,7 +570,8 @@
                      "kgb_berikutnya":  "2028-03-01",
                      "kp_terakhir":  "2017-04-01",
                      "kp_berikutnya":  "2021-04-01",
-                     "ultah":  "01-26"
+                     "ultah":  "01-26",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "20010605 202302 2 001",
@@ -572,7 +591,7 @@
                      "kelompok_usia":  "\u003c 30 th",
                      "generasi":  "Gen Z",
                      "masa_kerja_satker":  "0 Tahun 4 Bulan",
-                     "masa_kerja_satker_thn":  0.3,
+                     "masa_kerja_satker_thn":  0.5,
                      "masa_kerja_kelompok":  "\u003c 1 th",
                      "kota_homebase":  "Kab. Purwakarta",
                      "provinsi_homebase":  "Jawa Barat",
@@ -581,7 +600,8 @@
                      "kgb_berikutnya":  "2027-02-01",
                      "kp_terakhir":  "2023-02-01",
                      "kp_berikutnya":  "2027-02-01",
-                     "ultah":  "06-05"
+                     "ultah":  "06-05",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19990520 201912 2 001",
@@ -601,8 +621,8 @@
                      "kelompok_usia":  "\u003c 30 th",
                      "generasi":  "Gen Z",
                      "masa_kerja_satker":  "0 Tahun 10 Bulan",
-                     "masa_kerja_satker_thn":  0.9,
-                     "masa_kerja_kelompok":  "\u003c 1 th",
+                     "masa_kerja_satker_thn":  1,
+                     "masa_kerja_kelompok":  "1-2 th",
                      "kota_homebase":  "Kab. Trenggalek",
                      "provinsi_homebase":  "Jawa Timur",
                      "asal_daerah":  "Luar daerah",
@@ -610,7 +630,8 @@
                      "kgb_berikutnya":  "2028-12-01",
                      "kp_terakhir":  "2024-02-01",
                      "kp_berikutnya":  "2028-02-01",
-                     "ultah":  "05-20"
+                     "ultah":  "05-20",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19870317 200812 1 005",
@@ -630,7 +651,7 @@
                      "kelompok_usia":  "30-39 th",
                      "generasi":  "Gen Milenial",
                      "masa_kerja_satker":  "1 Tahun 9 Bulan",
-                     "masa_kerja_satker_thn":  1.8,
+                     "masa_kerja_satker_thn":  1.9,
                      "masa_kerja_kelompok":  "1-2 th",
                      "kota_homebase":  "Kota Jakarta Selatan",
                      "provinsi_homebase":  "DKI Jakarta",
@@ -639,7 +660,8 @@
                      "kgb_berikutnya":  "2028-12-01",
                      "kp_terakhir":  "2025-04-01",
                      "kp_berikutnya":  "2029-04-01",
-                     "ultah":  "03-17"
+                     "ultah":  "03-17",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19830305 200602 1 001",
@@ -659,7 +681,7 @@
                      "kelompok_usia":  "40-49 th",
                      "generasi":  "Gen Milenial",
                      "masa_kerja_satker":  "0 Tahun 4 Bulan",
-                     "masa_kerja_satker_thn":  0.3,
+                     "masa_kerja_satker_thn":  0.5,
                      "masa_kerja_kelompok":  "\u003c 1 th",
                      "kota_homebase":  "Kab. Klaten",
                      "provinsi_homebase":  "Jawa Tengah",
@@ -668,7 +690,8 @@
                      "kgb_berikutnya":  "2028-02-01",
                      "kp_terakhir":  "2022-04-01",
                      "kp_berikutnya":  "2026-04-01",
-                     "ultah":  "03-05"
+                     "ultah":  "03-05",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19960731 201902 2 001",
@@ -688,7 +711,7 @@
                      "kelompok_usia":  "30-39 th",
                      "generasi":  "Gen Milenial",
                      "masa_kerja_satker":  "1 Tahun 9 Bulan",
-                     "masa_kerja_satker_thn":  1.8,
+                     "masa_kerja_satker_thn":  1.9,
                      "masa_kerja_kelompok":  "1-2 th",
                      "kota_homebase":  "Kota Surakarta",
                      "provinsi_homebase":  "Jawa Tengah",
@@ -697,7 +720,8 @@
                      "kgb_berikutnya":  "2027-02-01",
                      "kp_terakhir":  "2023-04-01",
                      "kp_berikutnya":  "2027-04-01",
-                     "ultah":  "07-31"
+                     "ultah":  "07-31",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19920612 201411 1 001",
@@ -717,7 +741,7 @@
                      "kelompok_usia":  "30-39 th",
                      "generasi":  "Gen Milenial",
                      "masa_kerja_satker":  "2 Tahun 9 Bulan",
-                     "masa_kerja_satker_thn":  2.8,
+                     "masa_kerja_satker_thn":  2.9,
                      "masa_kerja_kelompok":  "2-3 th",
                      "kota_homebase":  "Kab. Sidoarjo",
                      "provinsi_homebase":  "Jawa Timur",
@@ -726,7 +750,8 @@
                      "kgb_berikutnya":  "2028-11-01",
                      "kp_terakhir":  "2023-04-01",
                      "kp_berikutnya":  "2027-04-01",
-                     "ultah":  "06-12"
+                     "ultah":  "06-12",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19750314 199603 1 001",
@@ -746,7 +771,7 @@
                      "kelompok_usia":  "50-54 th",
                      "generasi":  "Gen X",
                      "masa_kerja_satker":  "1 Tahun 9 Bulan",
-                     "masa_kerja_satker_thn":  1.8,
+                     "masa_kerja_satker_thn":  1.9,
                      "masa_kerja_kelompok":  "1-2 th",
                      "kota_homebase":  "Kab. Mojokerto",
                      "provinsi_homebase":  "Jawa Timur",
@@ -755,7 +780,8 @@
                      "kgb_berikutnya":  "2028-10-01",
                      "kp_terakhir":  "2016-04-01",
                      "kp_berikutnya":  "2020-04-01",
-                     "ultah":  "03-14"
+                     "ultah":  "03-14",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19960518 201801 2 005",
@@ -775,8 +801,8 @@
                      "kelompok_usia":  "30-39 th",
                      "generasi":  "Gen Milenial",
                      "masa_kerja_satker":  "0 Tahun 10 Bulan",
-                     "masa_kerja_satker_thn":  0.9,
-                     "masa_kerja_kelompok":  "\u003c 1 th",
+                     "masa_kerja_satker_thn":  1,
+                     "masa_kerja_kelompok":  "1-2 th",
                      "kota_homebase":  "Kab. Penajam Paser Utara",
                      "provinsi_homebase":  "Kalimantan Timur",
                      "asal_daerah":  "Dalam daerah",
@@ -784,7 +810,8 @@
                      "kgb_berikutnya":  "2028-01-01",
                      "kp_terakhir":  "2026-04-01",
                      "kp_berikutnya":  "2030-04-01",
-                     "ultah":  "05-18"
+                     "ultah":  "05-18",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19710128 199403 2 001",
@@ -804,7 +831,7 @@
                      "kelompok_usia":  "55+ th",
                      "generasi":  "Gen X",
                      "masa_kerja_satker":  "6 Tahun 11 Bulan",
-                     "masa_kerja_satker_thn":  6.9,
+                     "masa_kerja_satker_thn":  7,
                      "masa_kerja_kelompok":  "5+ th",
                      "kota_homebase":  "Kota Balikpapan",
                      "provinsi_homebase":  "Kalimantan Timur",
@@ -813,7 +840,8 @@
                      "kgb_berikutnya":  "2027-02-01",
                      "kp_terakhir":  "2013-04-01",
                      "kp_berikutnya":  "2017-04-01",
-                     "ultah":  "01-28"
+                     "ultah":  "01-28",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19770131 199703 1 003",
@@ -833,7 +861,7 @@
                      "kelompok_usia":  "40-49 th",
                      "generasi":  "Gen X",
                      "masa_kerja_satker":  "2 Tahun 9 Bulan",
-                     "masa_kerja_satker_thn":  2.8,
+                     "masa_kerja_satker_thn":  2.9,
                      "masa_kerja_kelompok":  "2-3 th",
                      "kota_homebase":  "Kota Cirebon",
                      "provinsi_homebase":  "Jawa Barat",
@@ -842,7 +870,8 @@
                      "kgb_berikutnya":  "2028-03-01",
                      "kp_terakhir":  "2016-10-01",
                      "kp_berikutnya":  "2020-10-01",
-                     "ultah":  "01-31"
+                     "ultah":  "01-31",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "19990807 201912 1 001",
@@ -862,7 +891,7 @@
                      "kelompok_usia":  "\u003c 30 th",
                      "generasi":  "Gen Z",
                      "masa_kerja_satker":  "0 Tahun 4 Bulan",
-                     "masa_kerja_satker_thn":  0.3,
+                     "masa_kerja_satker_thn":  0.5,
                      "masa_kerja_kelompok":  "\u003c 1 th",
                      "kota_homebase":  "Kota Tangerang Selatan",
                      "provinsi_homebase":  "Banten",
@@ -871,7 +900,8 @@
                      "kgb_berikutnya":  "2027-12-01",
                      "kp_terakhir":  "2026-07-01",
                      "kp_berikutnya":  "2030-07-01",
-                     "ultah":  "08-07"
+                     "ultah":  "08-07",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "20000329 202101 2 001",
@@ -891,8 +921,8 @@
                      "kelompok_usia":  "\u003c 30 th",
                      "generasi":  "Gen Z",
                      "masa_kerja_satker":  "0 Tahun 10 Bulan",
-                     "masa_kerja_satker_thn":  0.8,
-                     "masa_kerja_kelompok":  "\u003c 1 th",
+                     "masa_kerja_satker_thn":  1,
+                     "masa_kerja_kelompok":  "1-2 th",
                      "kota_homebase":  "Kab. Kebumen",
                      "provinsi_homebase":  "Jawa Tengah",
                      "asal_daerah":  "Luar daerah",
@@ -900,7 +930,8 @@
                      "kgb_berikutnya":  "2028-01-01",
                      "kp_terakhir":  "2025-02-01",
                      "kp_berikutnya":  "2029-02-01",
-                     "ultah":  "03-29"
+                     "ultah":  "03-29",
+                     "surat_dikirim":  ""
                  },
                  {
                      "nip":  "20000215 202201 1 003",
@@ -920,7 +951,7 @@
                      "kelompok_usia":  "\u003c 30 th",
                      "generasi":  "Gen Z",
                      "masa_kerja_satker":  "0 Tahun 4 Bulan",
-                     "masa_kerja_satker_thn":  0.3,
+                     "masa_kerja_satker_thn":  0.5,
                      "masa_kerja_kelompok":  "\u003c 1 th",
                      "kota_homebase":  "Kota Semarang",
                      "provinsi_homebase":  "Jawa Tengah",
@@ -929,7 +960,8 @@
                      "kgb_berikutnya":  "2028-01-01",
                      "kp_terakhir":  "2026-01-01",
                      "kp_berikutnya":  "2030-01-01",
-                     "ultah":  "02-15"
+                     "ultah":  "02-15",
+                     "surat_dikirim":  ""
                  }
              ]
 }

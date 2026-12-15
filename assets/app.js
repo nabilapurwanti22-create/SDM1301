@@ -51,6 +51,9 @@
   function fromRow(r, idx) {
     const kgb = isoDate(r.kgb_terakhir), kgbNext = isoDate(r.kgb_berikutnya);
     const m = String(r.ultah || "").match(/^(\d{2})-(\d{2})$/);
+    // surat KGB (hanya-baca; dicentang admin di dashboard Claude). Siklus baru dibuka 6 bulan sebelum TMT.
+    const batas = today(); batas.setMonth(batas.getMonth() + CONFIG.agendaMonths);
+    const surat = kgbNext && kgbNext <= batas ? ["Belum dikirim", "st-soon"] : r.surat_dikirim ? ["✓ Terkirim " + fmtDate(isoDate(r.surat_dikirim)), "st-ok"] : ["Belum waktunya", ""];
     return {
       id: idx, nama: clean(r.nama), nip: clean(r.nip), pangkat: clean(r.pangkat), ruang: r.ruang || "", gol: r.golongan || "",
       jabatan: clean(r.jabatan), kel: r.kelompok, rumpun: r.rumpun_fungsional || "", unit: r.unit, unitShort: r.unit_singkat || unitShort(r.unit),
@@ -59,6 +62,7 @@
       masaTxt: r.masa_kerja_satker || "", kota: r.kota_homebase || "", prov: r.provinsi_homebase || "", asal: r.asal_daerah || "", jabKel: r.jabatan_kelompok || r.kelompok,
       lahir: m ? new Date(2000, +m[1] - 1, +m[2]) : null, // hanya bulan & tanggal (untuk ulang tahun)
       kp: isoDate(r.kp_terakhir), kpNext: isoDate(r.kp_berikutnya), kgb, kgbNext,
+      surat, suratTxt: surat[0],
       kgbGap: kgb && kgbNext ? (kgbNext.getFullYear() - kgb.getFullYear()) * 12 + kgbNext.getMonth() - kgb.getMonth() : null,
     };
   }
@@ -325,6 +329,7 @@
     if (vals.includes(cur)) s.value = cur;
   }
 
+  const suratTd = (p) => { const td = el("td"); td.append(p.surat[1] ? el("span", "status " + p.surat[1], p.surat[0]) : el("span", "muted", p.surat[0])); return td; };
   function renderTable() {
     const q = norm(S.query), fu = $("#f-unit").value, fk = $("#f-kel").value;
     let rows = S.people.filter((p) =>
@@ -344,7 +349,7 @@
       const tdS = el("td"); tdS.append(el("span", "status " + st.cls, st.txt));
       tr.append(nm, el("td", null, p.jabatan), el("td", null, p.unitShort), el("td", null, p.pangkat || p.ruang),
         el("td", null, p.edu), el("td", null, p.usia != null ? p.usia + " th" : "—"), el("td", null, p.kota || "—"),
-        el("td", null, fmtDate(p.kgbNext)), el("td", null, fmtDate(p.kpNext)), tdS);
+        el("td", null, fmtDate(p.kgbNext)), suratTd(p), el("td", null, fmtDate(p.kpNext)), tdS);
       tb.append(tr);
     });
     $("#table-count").textContent = `${rows.length} dari ${S.people.length} pegawai`;
@@ -439,14 +444,14 @@
       else {
         const [note, cls] = kgbNote(p);
         const grid = el("div", "focus-grid");
-        [["KGB terakhir", fmtLong(p.kgb)], ["KGB berikutnya", fmtLong(p.kgbNext)], ["Jarak", p.kgbGap != null ? p.kgbGap + " bulan" : "—"], ["KP terakhir", fmtLong(p.kp)], ["KP berikutnya", fmtLong(p.kpNext)]]
+        [["KGB terakhir", fmtLong(p.kgb)], ["KGB berikutnya", fmtLong(p.kgbNext)], ["Jarak", p.kgbGap != null ? p.kgbGap + " bulan" : "—"], ["Surat KGB", p.surat[0]], ["KP terakhir", fmtLong(p.kp)], ["KP berikutnya", fmtLong(p.kpNext)]]
           .forEach(([a, b]) => { const x = el("div", "fbox"); x.append(el("small", null, a), el("b", null, b)); grid.append(x); });
         fc.append(el("div", "focus-name", p.nama), el("div", "focus-sub", `NIP ${p.nip} · ${p.jabatan} · ${p.pangkat}`), grid, el("span", "status " + cls, note));
       }
       fillBody("kgb", sortRows(S.people, "kgb", SF), (q) => {
         const tr = el("tr"); tr.dataset.go = "kgb"; tr.dataset.v = q.nip; if (q.nip === D.focus) tr.className = "focus";
         const [note, cls] = kgbNote(q);
-        tds(tr, [q.nama, q.nip, fmtDate(q.kgb), fmtDate(q.kgbNext), q.kgbGap]);
+        tds(tr, [q.nama, q.nip, fmtDate(q.kgb), fmtDate(q.kgbNext)]); tr.append(suratTd(q)); tds(tr, [q.kgbGap]);
         const td = el("td"); td.append(el("span", "status " + cls, note)); tr.append(td);
         tds(tr, [fmtDate(q.kp), fmtDate(q.kpNext)]);
         return tr;
