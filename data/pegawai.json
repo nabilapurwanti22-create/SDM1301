@@ -1,5 +1,5 @@
 {
-    "generated_at":  "2026-12-15T05:07:50Z",
+    "generated_at":  "2026-12-15T07:45:22Z",
     "source":  "Profiling Pegawai KPKNL Balikpapan.xlsx",
     "sheet":  "Data 2026",
     "rows":  [
@@ -1509,6 +1509,10 @@
                  }
              ],
     "surat_kgb":  [
-
+                      {
+                          "nip":  "19830317 200901 1 009",
+                          "tmt":  "2027-01-01",
+                          "dikirim":  "2026-12-15"
+                      }
                   ]
 }

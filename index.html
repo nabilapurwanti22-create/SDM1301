@@ -7,14 +7,19 @@
 <title>Dashboard SDM KPKNL Balikpapan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612151307">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=202612151701">
 </head>
 <body>
 <div id="dash-root">
 <div class="sd">
+
 <aside class="sd-nav">
-  <div class="sd-brand"><span class="sd-logo">SDM</span><span>KPKNL <b>Balikpapan</b></span></div>
+  <div class="sd-merek">
+    <button class="sd-lipat" data-go="lipat" aria-label="Tutup menu" aria-expanded="true"></button>
+    <div><img src="assets/logo/kemenkeu.png" alt="Kementerian Keuangan Republik Indonesia" class="kmk"><img src="assets/logo/djkn.webp" alt="Direktorat Jenderal Kekayaan Negara" class="djkn"></div>
+    <b>KPKNL <i>Balikpapan</i></b><span>Kantor Pelayanan Kekayaan Negara dan Lelang</span>
+  </div>
   <nav aria-label="Menu utama">
     <button data-go="hal" data-v="ringkasan">Dashboard</button>
     <button data-go="hal" data-v="struktur">Struktur Organisasi</button>
@@ -31,37 +36,17 @@
 </aside>
 
 <div class="sd-main">
-<div class="sd-top">
   <div class="sd-cari">
     <input type="search" id="cari-pegawai" class="sd-global" placeholder="Cari nama, NIP, jabatan, atau seksi…" aria-label="Cari pegawai" autocomplete="off">
     <div class="sd-hasil" data-draw="cari-hasil" data-source="pegawai_kgb"></div>
   </div>
-</div>
 
 <!-- ============ DASHBOARD ============ -->
 <section id="ringkasan" class="sd-page">
   <header class="sd-head"><div>
     <h1>Dashboard SDM KPKNL Balikpapan</h1>
-    <p><b data-draw="t-total" data-source="ringkas" data-field="total" data-row="0">—</b> pegawai, <b data-draw="t-kgb" data-source="agenda_jumlah" data-field="kgb" data-row="0">—</b> KGB dan <b data-draw="t-kp" data-source="agenda_jumlah" data-field="kp" data-row="0">—</b> kenaikan pangkat dalam 6 bulan ke depan. Klik kartu, batang, atau foto untuk melihat rinciannya.</p>
+    <p>Klik kartu, batang, atau foto untuk melihat rinciannya.</p>
   </div></header>
-
-  <div class="sd-gold" id="pengingat">
-    <div class="sd-gutama">
-      <span class="sd-glab">Pengingat terdekat</span>
-      <div class="type" data-draw="r-jenis" data-source="agenda" data-field="jenis_lengkap" data-row="0">—</div>
-      <div class="name" data-draw="r-nama" data-source="agenda" data-field="nama" data-row="0">—</div>
-      <div class="when"><span data-draw="r-tgl" data-source="agenda" data-field="tanggal_label" data-row="0">—</span> · <b><span data-draw="r-hari" data-source="agenda" data-field="hari_lagi" data-row="0">—</span> hari lagi</b></div>
-      <button class="sd-btn" data-go="hal" data-v="kgb">Rincian KGB</button>
-    </div>
-    <div class="sd-gkol" id="agenda-kenaikan">
-      <h3>Agenda KGB</h3><p class="sd-note">Kenaikan gaji berkala, 6 bulan ke depan</p>
-      <ul class="sd-list" data-draw="ag-kgb" data-source="agenda"></ul>
-    </div>
-    <div class="sd-gkol">
-      <h3>Agenda kenaikan pangkat</h3><p class="sd-note">Hanya yang memang terjadwal. <button class="sd-link" data-go="hal" data-v="kp">Lihat aturan dan status semua pegawai</button></p>
-      <ul class="sd-list" data-draw="ag-kp" data-source="agenda"></ul>
-    </div>
-  </div>
 
   <div class="sd-grid">
     <article class="sd-card sd-kpi sd-hero sd-click" id="kpi-total" data-go="semua">
@@ -72,26 +57,35 @@
     <article class="sd-card sd-kpi sd-click" id="kpi-struktural" data-go="kel" data-v="Struktural">
       <div class="lab">Pejabat struktural <span class="arr">↗</span></div>
       <div class="val" data-draw="k-str" data-source="ringkas" data-field="struktural" data-row="0">—</div>
-      <div class="sub"><span class="sd-chip"><span data-draw="k-str-p" data-source="ringkas" data-field="pct_struktural" data-row="0">—</span>%</span> Kepala Kantor, Kasubbag &amp; Kasi</div>
+      <div class="sd-kaki2"><div class="sub">Kepala Kantor, Kasubbag &amp; Kasi</div><div class="sd-ring" data-draw="ring" data-source="ringkas" data-field="struktural"></div></div>
     </article>
     <article class="sd-card sd-kpi sd-click" id="kpi-fungsional" data-go="kel" data-v="Fungsional">
       <div class="lab">Pejabat fungsional <span class="arr">↗</span></div>
       <div class="val" data-draw="k-fun" data-source="ringkas" data-field="fungsional" data-row="0">—</div>
-      <div class="sub" data-draw="k-rumpun" data-source="per_rumpun"></div>
+      <div class="sd-kaki2"><div class="sub" data-draw="k-rumpun" data-source="per_rumpun"></div><div class="sd-ring" data-draw="ring" data-source="ringkas" data-field="fungsional"></div></div>
     </article>
     <article class="sd-card sd-kpi sd-click" id="kpi-pelaksana" data-go="kel" data-v="Pelaksana">
       <div class="lab">Pelaksana <span class="arr">↗</span></div>
       <div class="val" data-draw="k-pel" data-source="ringkas" data-field="pelaksana" data-row="0">—</div>
-      <div class="sub"><span class="sd-chip"><span data-draw="k-pel-p" data-source="ringkas" data-field="pct_pelaksana" data-row="0">—</span>%</span> dari total pegawai</div>
+      <div class="sd-kaki2"><div class="sub">Tersebar di subbagian dan seksi</div><div class="sd-ring" data-draw="ring" data-source="ringkas" data-field="pelaksana"></div></div>
     </article>
   </div>
 
-  <h2 class="sd-h2" id="pimpinan">Pimpinan</h2>
-  <div class="sd-pimpinan">
-    <article class="sd-card sd-kepala" data-draw="kepala" data-source="pegawai_kgb kp"></article>
-    <div class="sd-pejabat" data-draw="pejabat" data-source="pegawai_kgb"></div>
+  <h2 class="sd-h2">Pengingat dan agenda</h2>
+  <div class="sd-agenda" id="pengingat">
+    <article class="sd-card sd-ag kgb" id="agenda-kenaikan">
+      <div class="sd-agjudul"><h3>Kenaikan gaji berkala</h3><b data-draw="a-kgb" data-source="agenda_jumlah" data-field="kgb" data-row="0">—</b></div>
+      <p class="sd-note">6 bulan ke depan. <button class="sd-link" data-go="hal" data-v="kgb">Rincian KGB</button></p>
+      <ul class="sd-list" data-draw="ag-kgb" data-source="agenda pegawai_kgb"></ul>
+    </article>
+    <article class="sd-card sd-ag kp">
+      <div class="sd-agjudul"><h3>Kenaikan pangkat</h3><b data-draw="a-kp" data-source="agenda_jumlah" data-field="kp" data-row="0">—</b></div>
+      <p class="sd-note">6 bulan ke depan, hanya yang terjadwal. <button class="sd-link" data-go="hal" data-v="kp">Aturan dan status</button></p>
+      <ul class="sd-list" data-draw="ag-kp" data-source="agenda pegawai_kgb"></ul>
+    </article>
   </div>
 
+  <h2 class="sd-h2">Infografis pegawai</h2>
   <div class="sd-grid">
     <article class="sd-card sd-span2" id="sebaran-unit">
       <h3>Sebaran pegawai per unit</h3>
@@ -113,23 +107,34 @@
       <div class="nm" data-draw="u-nama" data-source="ultah_terdekat" data-field="nama" data-row="0">—</div>
       <div class="dt"><span data-draw="u-tgl" data-source="ultah_terdekat" data-field="tanggal_label" data-row="0">—</span> · <span data-draw="u-unit" data-source="ultah_terdekat" data-field="unit_singkat" data-row="0">—</span></div>
     </article>
+    <article class="sd-card sd-penuh" id="tren-kgb">
+      <h3>KGB 12 bulan ke depan</h3>
+      <p class="sd-note">Jumlah pegawai yang jatuh tempo KGB tiap bulan. Arahkan kursor untuk melihat namanya.</p>
+      <div class="sd-tren" data-draw="kgb-tren" data-source="pegawai_kgb"></div>
+    </article>
+  </div>
+
+  <h2 class="sd-h2" id="pimpinan">Pimpinan</h2>
+  <div class="sd-pimpinan">
+    <article class="sd-card sd-kepala" data-draw="kepala" data-source="pegawai_kgb"></article>
+    <div class="sd-pejabat" data-draw="pejabat" data-source="pegawai_kgb"></div>
   </div>
 </section>
 
 <!-- ============ STRUKTUR ============ -->
 <section id="struktur" class="sd-page" hidden>
-  <header class="sd-head"><div><h1>Struktur organisasi</h1><p>Klik foto untuk melihat data dan uraian jabatannya.</p></div></header>
-  <div data-draw="bagan" data-source="pegawai_kgb"></div>
+  <header class="sd-head"><div><h1>Struktur organisasi</h1><p>Garis hijau adalah garis komando. Klik kartu untuk melihat data dan uraian jabatannya.</p></div></header>
+  <div class="bg" data-draw="bagan" data-source="pegawai_kgb"></div>
   <h2 class="sd-h2">PPNPN</h2>
   <p class="sd-hint">Pegawai pemerintah non-pegawai negeri, di bawah koordinasi Subbagian Umum. Tidak termasuk dalam jumlah pegawai di dashboard.</p>
   <div class="sd-ppnpn">
-    <figure><img src="assets/foto/ppnpn-darsi.jpg" alt="" loading="lazy"><figcaption>Darsi</figcaption></figure>
-    <figure><img src="assets/foto/ppnpn-mudahri.jpg" alt="" loading="lazy"><figcaption>Mudahri</figcaption></figure>
-    <figure><img src="assets/foto/ppnpn-didik.jpg" alt="" loading="lazy"><figcaption>Didik Yan Adinata</figcaption></figure>
-    <figure><img src="assets/foto/ppnpn-udik.jpg" alt="" loading="lazy"><figcaption>Udik Siswanto</figcaption></figure>
-    <figure><img src="assets/foto/ppnpn-wijayanti.jpg" alt="" loading="lazy"><figcaption>Wijayanti</figcaption></figure>
-    <figure><img src="assets/foto/ppnpn-avyana.jpg" alt="" loading="lazy"><figcaption>Avyana Pradhiny</figcaption></figure>
-    <figure><img src="assets/foto/ppnpn-dwi.jpg" alt="" loading="lazy"><figcaption>Dwi Puspita Septhiani</figcaption></figure>
+    <figure><img src="assets/foto/ppnpn-darsi.jpg?v=202612151701" alt="" loading="lazy"><figcaption>Darsi</figcaption></figure>
+    <figure><img src="assets/foto/ppnpn-mudahri.jpg?v=202612151701" alt="" loading="lazy"><figcaption>Mudahri</figcaption></figure>
+    <figure><img src="assets/foto/ppnpn-didik.jpg?v=202612151701" alt="" loading="lazy"><figcaption>Didik Yan Adinata</figcaption></figure>
+    <figure><img src="assets/foto/ppnpn-udik.jpg?v=202612151701" alt="" loading="lazy"><figcaption>Udik Siswanto</figcaption></figure>
+    <figure><img src="assets/foto/ppnpn-wijayanti.jpg?v=202612151701" alt="" loading="lazy"><figcaption>Wijayanti</figcaption></figure>
+    <figure><img src="assets/foto/ppnpn-avyana.jpg?v=202612151701" alt="" loading="lazy"><figcaption>Avyana Pradhiny</figcaption></figure>
+    <figure><img src="assets/foto/ppnpn-dwi.jpg?v=202612151701" alt="" loading="lazy"><figcaption>Dwi Puspita Septhiani</figcaption></figure>
   </div>
 </section>
 
@@ -155,8 +160,8 @@
   <article class="sd-card">
     <div class="sd-tools">
       <input type="search" class="sd-search" data-t="utama" placeholder="Saring nama, NIP, jabatan, kota…" aria-label="Saring daftar">
-      <select class="sd-filter" data-f="kelompok" aria-label="Kelompok jabatan"><option value="">Semua kelompok</option><option>Struktural</option><option>Fungsional</option><option>Pelaksana</option></select>
-      <select class="sd-filter" data-f="unit" data-draw="f-unit" data-source="per_unit" aria-label="Unit"></select>
+      <div class="sd-dd" data-draw="dd-kelompok" data-source="pegawai_kgb"></div>
+      <div class="sd-dd" data-draw="dd-unit" data-source="per_unit"></div>
     </div>
     <p class="sd-note">Status: Segera = KGB atau KP terjadwal dalam 90 hari. Perlu cek = jadwalnya sudah lewat.</p>
     <p class="sd-msg" role="status" data-draw="surat-msg"></p>
@@ -195,7 +200,7 @@
   <h2 class="sd-h2 sd-pisah">Pilih pegawai lain</h2>
   <article class="sd-card">
     <div class="sd-tools"><input type="search" class="sd-search" data-t="kgb" placeholder="Saring nama atau NIP…" aria-label="Saring daftar KGB"></div>
-    <p class="sd-note">Klik baris untuk memindahkan pegawai ke kotak emas di atas. Status surat diisi admin SDM; setelah surat dikirim, jadwal KGB maju 2 tahun.</p>
+    <p class="sd-note">Klik baris untuk memindahkan pegawai ke kotak kuning di atas. Status surat diisi admin SDM; setelah surat dikirim, jadwal KGB maju 2 tahun.</p>
     <div class="sd-tw"><table class="sd-t" data-source="pegawai_kgb" data-row-key="nip"><thead><tr>
       <th data-field="nama"><button data-sort="nama" data-t="kgb">Nama</button></th>
       <th data-field="nip"><button data-sort="nip" data-t="kgb">NIP</button></th>
@@ -270,9 +275,10 @@
   <button class="sd-back" data-go="kembali">← Kembali</button>
   <div data-draw="profil-besar" data-source="pegawai_kgb kp kgb_cek"></div>
 </section>
+<footer class="sd-kaki"><b>Kementerian Keuangan Republik Indonesia</b><span>Direktorat Jenderal Kekayaan Negara</span><span>KPKNL Balikpapan</span></footer>
 </div>
 </div>
 </div>
-<script src="assets/app.js?v=202612151307"></script>
+<script src="assets/app.js?v=202612151701"></script>
 </body>
 </html>

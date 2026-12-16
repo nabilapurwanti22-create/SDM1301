@@ -9,7 +9,7 @@ dashboard-sdm/
 ├── assets/
 │   ├── style.css       # tampilan
 │   ├── app.js          # grafik, interaksi, pemuatan data
-│   └── foto/           # foto pegawai, nama file = NIP tanpa spasi
+│   └── foto/           # foto pegawai, persegi 720 px berlatar polos #E2ECDD, nama file = NIP tanpa spasi
 ├── data/
 │   ├── pegawai.json    # data pegawai (dibuat dari Excel)
 │   └── README.md
@@ -20,13 +20,13 @@ dashboard-sdm/
 
 | Menu | Isi |
 |------|-----|
-| **Dashboard** | Pengingat dan agenda KGB/KP, jumlah pegawai, pimpinan dengan foto dan uraian jabatan, sebaran unit |
-| **Struktur Organisasi** | Bagan berfoto; klik foto untuk profil |
+| **Dashboard** | Jumlah pegawai, agenda KGB dan KP, infografis pegawai, grafik KGB 12 bulan, pimpinan. Menu kiri bisa ditutup |
+| **Struktur Organisasi** | Bagan dengan garis komando; klik kartu untuk profil |
 | **Data Analitik** | Golongan, pendidikan, jabatan, generasi, usia, masa kerja, jenis kelamin, asal daerah, provinsi |
 | **Daftar Pegawai** | Tabel semua pegawai, bisa disaring dan diurutkan |
 | **Analisis Beban Kerja** | Disiapkan, menunggu data |
-| **KGB** (kotak emas) | Pegawai yang sedang dicek di kotak emas, daftar pegawai lain di bawahnya |
-| **Kenaikan Pangkat** (kotak emas) | Aturan per jenis jabatan dan status tiap pegawai |
+| **KGB** (menu agenda) | Pegawai yang sedang dicek di kotak kuning, daftar pegawai lain di bawahnya |
+| **Kenaikan Pangkat** (menu agenda) | Aturan per jenis jabatan dan status tiap pegawai |
 
 Kotak pencarian di atas mencari nama, NIP, jabatan, seksi, pendidikan, dan kota homebase. Daftar pegawai diurutkan dari
 jabatan tertinggi. Asal daerah hanya ditampilkan sebagai jumlah di Data Analitik.
@@ -34,7 +34,7 @@ jabatan tertinggi. Asal daerah hanya ditampilkan sebagai jumlah di Data Analitik
 ## Mengunggah ke GitHub
 
 **Tampilan atau foto berubah:** di repository, *Add file → Upload files*, seret **semua isi** folder `dashboard-sdm`
-(termasuk folder `assets` dan `data`), lalu *Commit changes*. File lama dengan nama sama otomatis tertimpa.
+(termasuk `assets/foto`, `assets/logo`, dan `data`), lalu *Commit changes*. File lama dengan nama sama otomatis tertimpa.
 
 **Hanya data yang berubah:** cukup unggah `data/pegawai.json` ke folder `data` di repository.
 

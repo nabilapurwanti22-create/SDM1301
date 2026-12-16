@@ -218,12 +218,12 @@ dash.calc('kgb_cek', {
   const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const fmt = (s) => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (+m[3]) + ' ' + BLN[+m[2] - 1] + ' ' + m[1] : '—'; };
-  const sk = (n) => { const w = String(n).replace(/\s*,.*$/, '').trim().split(/\s+/); while (w.length > 1 && /\.$/.test(w[w.length - 1])) w.pop(); return w.join(' '); };
+  const sk = (n) => { const w = String(n).replace(/\s*,.*$/, '').trim().split(/\s+/); while (w.length > 1 && /\./.test(w[w.length - 1])) w.pop(); return w.join(' '); };
   const ini = (n) => sk(n).split(' ').filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   const aman = (u) => /^(assets\/foto\/|\/_blob\/)[\w.\-]+$/.test(u || '');
   const foto = (p, cls) => {
     const k = mk('span', 'sd-foto ' + (cls || ''), ini(p.nama));
-    if (aman(p.foto)) { const i = mk('img'); i.alt = ''; i.loading = 'lazy'; if (p.kelompok !== 'Pelaksana') i.className = 'zum'; i.src = p.foto; i.addEventListener('error', () => i.remove()); k.append(i); }
+    if (aman(p.foto)) { const i = mk('img'); i.alt = ''; i.loading = 'lazy'; i.src = p.foto + (p.foto[0] === 'a' ? '?v=sage1' : ''); i.addEventListener('error', () => i.remove()); k.append(i); }
     return k;
   };
   const orang = (node, p) => { node.dataset.go = 'orang'; node.dataset.v = p.nip; return node; };
@@ -250,11 +250,27 @@ dash.calc('kgb_cek', {
   V.buka = (id) => { if (HALAMAN.includes(id) && id !== V.view) { buka(id); show(false); } };
   const tutupCari = () => { V.q.global = ''; each('.sd-global', (i) => { i.value = ''; }); dash.draw('cari-hasil'); };
   const JUDUL = { Golongan: 'Golongan', Pendidikan: 'Pendidikan', Generasi: '', Usia: 'Usia', 'Masa kerja': 'Masa kerja', Jabatan: '', 'Jenis kelamin': 'Pegawai', Asal: 'Asal', Provinsi: 'Homebase' };
+  // menu kiri: penuh, hanya ikon, atau (di HP) tertutup
+  const menu = () => each('.sd', (r) => {
+    r.classList.toggle('tutup', !V.menu);
+    r.querySelectorAll('.sd-lipat').forEach((b) => { b.setAttribute('aria-expanded', !!V.menu); b.setAttribute('aria-label', V.menu ? 'Tutup menu' : 'Buka menu'); b.title = V.menu ? 'Tutup menu' : 'Buka menu'; });
+    r.querySelectorAll('.sd-nav nav button').forEach((b) => { b.title = V.menu ? '' : b.firstChild.textContent.trim(); });
+  });
+  each('.sd', (r) => {
+    const ukur = () => {
+      const w = r.clientWidth, l = w < 640 ? 'hp' : w < 900 ? 'sempit' : 'lebar'; if (!w || l === V.lebar) return;
+      let simpan = null; try { simpan = localStorage.getItem('sdm-menu'); } catch (e) { /* tanpa simpan */ }
+      V.lebar = l; V.menu = l === 'lebar' && simpan !== '0'; menu();
+    };
+    V.lebar = ''; ukur(); new ResizeObserver(ukur).observe(r);
+  });
   const go = (el) => {
     const g = el.dataset.go, v = el.dataset.v;
+    if (g === 'lipat') { V.menu = !V.menu; if (V.lebar === 'lebar') try { localStorage.setItem('sdm-menu', V.menu ? '1' : '0'); } catch (e) { /* tanpa simpan */ } menu(); return; }
     if (g === 'muat') { if (dash.muat) dash.muat(); return; }
     if (g === 'kpf') { V.kpf = V.kpf === v ? '' : v; dash.draw('kp-chips'); dash.draw('tb-kp'); return; }
     if (g === 'kembali') { const r = V.riwayat.pop(); Object.assign(V, r || { view: 'ringkasan' }); show(); return; }
+    if (V.lebar === 'hp' && V.menu) { V.menu = false; menu(); }
     if (g === 'hal') { buka(v); if (v === 'kgb') V.cek = null; }
     else if (g === 'orang') { buka('profil'); V.orang = v; }
     else if (g === 'kgb') { buka('kgb'); V.cek = v; }
@@ -297,10 +313,9 @@ dash.calc('kgb_cek', {
   const dl = (isi) => { const d = mk('dl'); isi.forEach(([k, v]) => d.append(mk('dt', null, k), mk('dd', null, v || '—'))); return d; };
 
   // ---------- angka tunggal ----------
-  [['t-total','ringkas','total'],['t-kgb','agenda_jumlah','kgb'],['t-kp','agenda_jumlah','kp'],['n-kgb','agenda_jumlah','kgb'],['n-kp','agenda_jumlah','kp'],
+  [['a-kgb','agenda_jumlah','kgb'],['a-kp','agenda_jumlah','kp'],['n-kgb','agenda_jumlah','kgb'],['n-kp','agenda_jumlah','kp'],
    ['k-total','ringkas','total'],['k-laki','ringkas','laki'],['k-perempuan','ringkas','perempuan'],['k-str','ringkas','struktural'],['k-str-p','ringkas','pct_struktural'],
    ['k-fun','ringkas','fungsional'],['k-pel','ringkas','pelaksana'],['k-pel-p','ringkas','pct_pelaksana'],['g-pct','ringkas','pct_s1'],['age-avg','ringkas','rata_usia'],
-   ['r-jenis','agenda','jenis_lengkap'],['r-nama','agenda','nama'],['r-tgl','agenda','tanggal_label'],['r-hari','agenda','hari_lagi'],
    ['u-hari','ultah_terdekat','hari_lagi'],['u-nama','ultah_terdekat','nama'],['u-tgl','ultah_terdekat','tanggal_label'],['u-unit','ultah_terdekat','unit_singkat']]
   .forEach(([name, id, field]) => dash.draw(name, (el) => {
     const d = dash.data(id), r = d.status === 'ok' && d.data[0];
@@ -313,28 +328,30 @@ dash.calc('kgb_cek', {
   });
 
   // ---------- pengingat & agenda ----------
+  const cariP = (nip) => dash.data('pegawai_kgb').data.find((p) => p.nip === nip);
   const agenda = (jenis) => (el) => {
-    if (!ready(el, ['agenda'])) return;
+    if (!ready(el, ['agenda', 'pegawai_kgb'])) return;
     const rows = dash.data('agenda').data.filter((r) => r.jenis === jenis);
     el.replaceChildren(...rows.slice(0, 5).map((r) => {
-      const li = mk('li'), b = mk('div', 'sd-li'); li.dataset.go = jenis === 'KGB' ? 'kgb' : 'orang'; li.dataset.v = r.nip; li.tabIndex = 0;
-      b.append(mk('b', null, sk(r.nama)), mk('span', null, r.tanggal_label + (r.surat ? ' · surat ' + r.surat.toLowerCase() : '')));
-      li.append(b, mk('span', 'sd-hari' + (r.hari_lagi <= 90 ? ' dekat' : ''), r.hari_lagi + ' hari')); return li;
+      const li = mk('li'), b = mk('div', 'sd-li'), g = mk('div', 'sd-sisa'), f = mk('i'); li.dataset.go = jenis === 'KGB' ? 'kgb' : 'orang'; li.dataset.v = r.nip; li.tabIndex = 0;
+      f.style.width = Math.max(4, 100 - r.hari_lagi / 184 * 100) + '%'; g.append(f);
+      b.append(mk('b', null, sk(r.nama)), mk('span', null, r.tanggal_label + (r.surat ? ' · surat ' + r.surat.toLowerCase() : '')), g);
+      li.append(foto(cariP(r.nip) || r, 'sm'), b, mk('span', 'sd-hari' + (r.hari_lagi <= 90 ? ' dekat' : ''), r.hari_lagi ? r.hari_lagi + ' hari' : 'Hari ini')); return li;
     }));
     if (!rows.length) el.append(mk('li', 'sd-note', 'Tidak ada dalam 6 bulan ke depan.'));
-    if (rows.length > 5) { const li = mk('li', 'sd-lagi', '+ ' + (rows.length - 5) + ' lagi'); li.dataset.go = 'hal'; li.dataset.v = jenis.toLowerCase(); el.append(li); }
+    if (rows.length > 5) { const li = mk('li', 'sd-lagi', '+ ' + (rows.length - 5) + ' lagi'); li.dataset.go = 'hal'; li.dataset.v = jenis.toLowerCase(); li.tabIndex = 0; el.append(li); }
   };
   dash.draw('ag-kgb', agenda('KGB')); dash.draw('ag-kp', agenda('KP'));
 
+  const dua = (n) => String(n).padStart(2, '0');
+
   // ---------- pimpinan ----------
   dash.draw('kepala', (el) => {
-    if (!ready(el, ['pegawai_kgb', 'kp'])) return;
+    if (!ready(el, ['pegawai_kgb'])) return;
     const p = dash.data('pegawai_kgb').data.find((x) => /^Kepala Kantor/.test(x.jabatan)); if (!p) { el.replaceChildren(); return; }
-    const k = dash.data('kp').data.find((x) => x.nip === p.nip) || {};
-    const isi = mk('div', 'sd-kisi'), kp = mk('div', 'sd-kp'), b = mk('button', 'sd-btn', 'Profil lengkap');
-    orang(b, p); kp.append(mk('b', null, 'Kenaikan pangkat '), lencana(k.status), mk('p', null, p.kp_alasan));
+    const isi = mk('div', 'sd-kisi'), b = mk('button', 'sd-btn', 'Profil lengkap'); orang(b, p);
     isi.append(mk('span', 'sd-jab', p.jabatan), mk('h3', null, p.nama), mk('p', 'sd-tugas', p.tugas),
-      dl([['NIP', p.nip], ['Pangkat', p.pangkat], ['Pendidikan', p.pendidikan], ['TMT jabatan', fmt(p.tmt_jabatan)], ['Homebase', p.kota_homebase], ['KGB berikutnya', fmt(p.kgb_berikutnya)]]), kp, b);
+      dl([['NIP', p.nip], ['Pangkat', p.pangkat], ['Pendidikan', p.pendidikan], ['TMT jabatan', fmt(p.tmt_jabatan)], ['Homebase', p.kota_homebase], ['KGB berikutnya', fmt(p.kgb_berikutnya)]]), b);
     el.replaceChildren(foto(p, 'xl'), isi);
   });
   dash.draw('pejabat', (el) => {
@@ -346,18 +363,26 @@ dash.calc('kgb_cek', {
   });
 
   // ---------- struktur organisasi ----------
-  const simpul = (p, cls) => { const b = orang(mk('button', 'sd-simpul ' + (cls || '')), p), t = mk('span'); t.append(mk('b', null, sk(p.nama)), mk('small', null, p.kelompok === 'Pelaksana' ? p.pangkat : p.jabatan)); if (p.tugas_belajar) t.append(mk('small', 'sd-tb', 'Tugas belajar')); b.append(foto(p, cls === 'utama' ? 'lg' : cls === 'kasi' ? 'md' : 'sm'), t); return b; };
+  const kartu = (p, cls) => {
+    const b = orang(mk('button', 'bg-k ' + (cls || '')), p), t = mk('span', 'bg-t');
+    t.append(mk('small', 'j', p.kelompok === 'Pelaksana' ? 'Pelaksana' : p.jabatan), mk('b', null, sk(p.nama)), mk('small', null, p.pangkat));
+    if (p.tugas_belajar) t.append(mk('em', null, 'Tugas belajar'));
+    b.append(foto(p, 'petak'), t); return b;
+  };
+  const tim = (arr, cls) => { const d = mk('div', 'bg-tim ' + (cls || '')); arr.forEach((p) => { const r = mk('div', 'bg-r'); r.append(kartu(p, 'kecil')); d.append(r); }); return d; };
   dash.draw('bagan', (el) => {
     if (!ready(el, ['pegawai_kgb'])) return;
-    const P = dash.data('pegawai_kgb').data, kep = P.find((p) => /^Kepala Kantor/.test(p.jabatan));
-    const atas = mk('div', 'sd-atas'); if (kep) atas.append(simpul(kep, 'utama'));
-    const kol = mk('div', 'sd-kolom');
-    P.filter((p) => p.kelompok === 'Struktural' && p !== kep).forEach((k) => {
-      const c = mk('div', 'sd-seksi'); c.append(mk('h3', null, k.unit), simpul(k, 'kasi'), ...P.filter((p) => p.unit === k.unit && p.kelompok === 'Pelaksana').map((p) => simpul(p))); kol.append(c);
-    });
-    const jf = mk('div', 'sd-seksi sd-jf'), isi = mk('div', 'sd-jfisi');
-    isi.append(...P.filter((p) => p.kelompok === 'Fungsional').map((p) => simpul(p))); jf.append(mk('h3', null, 'Kelompok Jabatan Fungsional'), isi);
-    el.replaceChildren(atas, kol, jf);
+    const P = dash.data('pegawai_kgb').data, kep = P.find((p) => /^Kepala Kantor/.test(p.jabatan)), pj = P.filter((p) => p.kelompok === 'Struktural' && p !== kep);
+    const umum = pj.find((p) => /Subbagian Umum/.test(p.unit)), belajar = P.filter((p) => p.tugas_belajar);
+    const staf = (k) => P.filter((p) => p.unit === k.unit && p.kelompok === 'Pelaksana' && !p.tugas_belajar);
+    const atas = mk('div', 'bg-atas'); if (kep) atas.append(kartu(kep, 'utama'));
+    const u = mk('div', 'bg-umum'), kn = mk('div', 'bg-cabang bg-kanan'); if (umum) { kn.append(kartu(umum), tim([...staf(umum), ...belajar], 'dua')); u.append(kn); }
+    const s = mk('div', 'bg-seksi'); pj.filter((p) => p !== umum).forEach((k) => { const c = mk('div', 'bg-cabang bg-kol'); c.append(kartu(k), tim(staf(k))); s.append(c); });
+    const jf = mk('div', 'bg-cabang bg-jf'), isi = mk('div', 'bg-jfisi'), m = new Map();
+    P.filter((p) => p.kelompok === 'Fungsional' && !p.tugas_belajar).forEach((p) => { if (!m.has(p.rumpun_fungsional)) m.set(p.rumpun_fungsional, []); m.get(p.rumpun_fungsional).push(p); });
+    [...m].sort((a, b) => b[1].length - a[1].length).forEach(([r, arr]) => { const g = mk('div', 'bg-grup' + (arr.length > 3 ? ' lebar' : '')), h = mk('button', 'bg-g'); h.dataset.go = 'rumpun'; h.dataset.v = r; h.append(mk('b', null, r), mk('small', null, arr.length + ' pejabat')); g.append(h, tim(arr, arr.length > 3 ? 'dua' : '')); isi.append(g); });
+    jf.append(mk('h3', null, 'Kelompok Jabatan Fungsional'), isi);
+    el.replaceChildren(atas, u, s, jf);
   });
 
   // ---------- grafik ----------
@@ -371,7 +396,31 @@ dash.calc('kgb_cek', {
       hover(c, el, tip, r.unit + ': ' + r.jumlah + ' pegawai (' + Math.round(r.jumlah / total * 100) + '%)'); el.insertBefore(c, tip);
     });
   });
-  const GC = ['#0f3d2a', '#2f8f5b', '#a9b8af'];
+  const GC = ['#5f825b', '#a9c4a2', '#ecc893'];
+  const SV = (tag, at) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
+  const RC = { struktural: '#6f9fab', fungsional: '#dda653', pelaksana: '#d98a68' };
+  dash.draw('ring', (el) => {
+    if (!ready(el, ['ringkas'])) return;
+    const r = dash.data('ringkas').data[0], f = el.dataset.field, n = r.total ? Math.round(r[f] / r.total * 100) : 0, L = 2 * Math.PI * 27, s = SV('svg', { viewBox: '0 0 62 62' });
+    s.append(SV('circle', { cx: 31, cy: 31, r: 27, stroke: 'rgba(95,130,91,.14)' }), SV('circle', { cx: 31, cy: 31, r: 27, stroke: RC[f], 'stroke-linecap': 'round', 'stroke-dasharray': L * n / 100 + ' ' + L }));
+    el.replaceChildren(s, mk('span', null, n + '%')); el.title = n + '% dari total pegawai';
+  });
+  dash.draw('kgb-tren', (el) => {
+    if (!ready(el, ['pegawai_kgb'])) return;
+    const d = new Date(), P = dash.data('pegawai_kgb').data;
+    const bl = Array.from({ length: 12 }, (_, i) => { const m = new Date(d.getFullYear(), d.getMonth() + i, 1), k = m.getFullYear() + '-' + String(m.getMonth() + 1).padStart(2, '0'), o = P.filter((p) => String(p.kgb_berikutnya || '').startsWith(k)); return { b: BLN[m.getMonth()], t: m.getFullYear(), n: o.length, o }; });
+    const max = Math.max(1, ...bl.map((x) => x.n)), X = (i) => (i + .5) / 12 * 1000, Y = (n) => 180 - n / max * 165;
+    const g = bl.map((x, i) => (i ? 'C' + (X(i) - 41.7) + ',' + Y(bl[i - 1].n) + ' ' + (X(i) - 41.7) + ',' + Y(x.n) + ' ' : 'M') + X(i) + ',' + Y(x.n)).join('');
+    const s = SV('svg', { viewBox: '0 0 1000 180', preserveAspectRatio: 'none' }), df = SV('defs', {}), lg = SV('linearGradient', { id: 'sd-isi', x1: 0, y1: 0, x2: 0, y2: 1 });
+    lg.append(SV('stop', { offset: 0, 'stop-color': '#7f9f7a', 'stop-opacity': .5 }), SV('stop', { offset: 1, 'stop-color': '#7f9f7a', 'stop-opacity': 0 })); df.append(lg);
+    s.append(df, SV('path', { d: g + 'L' + X(11) + ',180L' + X(0) + ',180Z', fill: 'url(#sd-isi)' }), SV('path', { d: g, fill: 'none', stroke: '#5f825b', 'stroke-width': 3, 'vector-effect': 'non-scaling-stroke' }));
+    el.replaceChildren(s); const tip = tipFor(el);
+    bl.forEach((x, i) => {
+      const k = mk('div', 'kol'), x0 = (i + .5) / 12 * 100 + '%', y0 = Y(x.n) / 180 * 100 + '%'; k.style.left = i / 12 * 100 + '%'; k.style.width = 100 / 12 + '%';
+      k.append(mk('span', 'bln', x.b)); hover(k, el, tip, x.b + ' ' + x.t + ': ' + (x.n ? x.o.slice(0, 3).map((p) => sk(p.nama)).join(', ') + (x.n > 3 ? ', +' + (x.n - 3) + ' lagi' : '') : 'tidak ada KGB')); el.insertBefore(k, tip);
+      if (x.n) { const t = mk('i', 'ttk'), b = mk('span', 'gelembung', x.n + (x.n === max ? ' pegawai' : '')); [t, b].forEach((e) => { e.style.left = x0; e.style.top = y0; e.style.pointerEvents = 'none'; }); el.insertBefore(t, tip); el.insertBefore(b, tip); }
+    });
+  });
   dash.draw('gauge', (el) => {
     if (!ready(el, ['pendidikan_grup'])) return;
     const rows = dash.data('pendidikan_grup').data, n = rows.reduce((a, r) => a + r.jumlah, 0) || 1, NS = 'http://www.w3.org/2000/svg';
@@ -423,7 +472,7 @@ dash.calc('kgb_cek', {
   const segarkan = () => ['surat-msg', 'tb-utama', 'tb-kgb', 'kgb-focus'].forEach((n) => dash.draw(n));
   if (ADA) claude.use('user').then(async (u) => { V.pemilik = u ? await u.isOwner() : false; segarkan(); }).catch(() => { V.pemilik = false; });
   const simpanSurat = async (p, kirim) => {
-    const d = new Date(), dua = (n) => String(n).padStart(2, '0');
+    const d = new Date();
     try {
       const db = await claude.use('db');
       if (!db || !V.pemilik) throw new Error('tidak berhak');
@@ -460,8 +509,33 @@ dash.calc('kgb_cek', {
   const tabel = (name, t, ids, saring, baris) => dash.draw(name, (el) => { if (!ready(el, ids)) return; el.replaceChildren(...susun(dash.data(ids[0]).data.filter(saring), t).map(baris)); });
   const peta = (id) => new Map(dash.data(id).data.map((r) => [r.nip, r]));
 
-  dash.draw('f-unit', (el) => { if (!ready(el, ['per_unit'])) return; el.replaceChildren(new Option('Semua unit', ''), ...dash.data('per_unit').data.map((r) => new Option(r.unit))); el.value = V.f.unit || ''; });
-  each('.sd-filter', (s) => s.addEventListener('change', () => { V.f[s.dataset.f] = s.value; dash.draw('tb-utama'); }));
+  // dropdown saringan bertema
+  const DD = { kelompok: ['Semua kelompok', () => ['Struktural', 'Fungsional', 'Pelaksana']], unit: ['Semua unit', () => dash.data('per_unit').data.map((r) => r.unit)] };
+  const gambarDD = () => Object.keys(DD).forEach((k) => dash.draw('dd-' + k));
+  Object.entries(DD).forEach(([kol, [semua, opsi]]) => dash.draw('dd-' + kol, (el) => {
+    if (!ready(el, ['pegawai_kgb', 'per_unit'])) return;
+    const P = dash.data('pegawai_kgb').data, buka = V.dd === kol, pilihan = V.f[kol] || '';
+    const b = mk('button', 'sd-ddb' + (pilihan ? ' isi' : ''), pilihan || semua), ul = mk('ul', 'sd-ddl');
+    b.type = 'button'; b.setAttribute('aria-haspopup', 'listbox'); b.setAttribute('aria-expanded', buka); b.setAttribute('aria-label', (kol === 'unit' ? 'Unit: ' : 'Kelompok jabatan: ') + (pilihan || semua));
+    b.addEventListener('click', () => { V.dd = buka ? '' : kol; gambarDD(); });
+    b.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' && !buka) { e.preventDefault(); V.dd = kol; gambarDD(); } });
+    ul.setAttribute('role', 'listbox'); ul.hidden = !buka;
+    const pilih = (v) => { V.f[kol] = v; V.dd = ''; V.fokus = kol; gambarDD(); dash.draw('tb-utama'); };
+    [['', semua, P.length], ...opsi().map((v) => [v, v, P.filter((p) => p[kol] === v).length])].forEach(([v, lab, n]) => {
+      const li = mk('li', v === pilihan ? 'on' : ''); li.tabIndex = -1; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', v === pilihan);
+      li.append(mk('span', null, lab), mk('i', null, String(n))); li.addEventListener('click', () => pilih(v));
+      li.addEventListener('keydown', (e) => {
+        const A = [...ul.children], i = A.indexOf(li), ke = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: A.length - 1 }[e.key];
+        if (ke != null) { e.preventDefault(); A[(ke + A.length) % A.length].focus(); }
+        else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pilih(v); }
+        else if (e.key === 'Escape' || e.key === 'Tab') { V.dd = ''; V.fokus = kol; gambarDD(); }
+      });
+      ul.append(li);
+    });
+    el.replaceChildren(b, ul);
+    if (buka) (ul.querySelector('.on') || ul.firstChild).focus({ preventScroll: true }); else if (V.fokus === kol) { V.fokus = ''; b.focus({ preventScroll: true }); }
+  }));
+  document.addEventListener('click', (e) => { if (V.dd && !e.composedPath().some((n) => n.classList && n.classList.contains('sd-dd'))) { V.dd = ''; gambarDD(); } });
   tabel('tb-utama', 'utama', ['pegawai_kgb', 'kgb_cek'], (p) => Object.entries(V.f).every(([k, v]) => !v || p[k] === v),
     (p) => sel(orang(mk('tr'), p), [nama(p), nip(p), p.jabatan, p.unit_singkat, p.pangkat, p.pendidikan, p.kota_homebase, fmt(p.kgb_berikutnya), ceklis(p), lencana((peta('kgb_cek').get(p.nip) || {}).status)]));
   tabel('tb-daftar', 'daftar', ['pegawai_kgb'], (p) => pick(p), (p) => sel(orang(mk('tr'), p), [nama(p), nip(p), p.jabatan, p.unit, p.pangkat]));
@@ -499,7 +573,7 @@ dash.calc('kgb_cek', {
     const p = dash.data('pegawai_kgb').data.find((x) => x.nip === V.orang); if (!p) { el.replaceChildren(mk('p', 'sd-note', 'Pilih pegawai dari pencarian atau daftar pegawai.')); return; }
     const k = peta('kp').get(p.nip), c = peta('kgb_cek').get(p.nip);
     const a = mk('article', 'sd-card sd-kepala'), isi = mk('div', 'sd-kisi');
-    isi.append(mk('span', 'sd-jab', p.jabatan), mk('h1', null, p.nama), dl([['NIP', p.nip], ['Unit', p.unit], ['Pangkat', p.pangkat], ['Pendidikan', p.pendidikan], ['Peringkat jabatan', p.peringkat], ['TMT jabatan', fmt(p.tmt_jabatan)], ['Masa kerja di satker', p.masa_kerja_satker], ['Usia', p.usia + ' tahun · ' + p.generasi], ['Homebase', p.kota_homebase]]));
+    isi.append(mk('span', 'sd-jab', p.jabatan), mk('h1', null, p.nama), dl([['NIP', p.nip], ['Unit', p.unit], ['Pangkat', p.pangkat], ['Pendidikan', p.pendidikan], ['TMT jabatan', fmt(p.tmt_jabatan)], ['Masa kerja di satker', p.masa_kerja_satker], ['Usia', p.usia + ' tahun · ' + p.generasi], ['Homebase', p.kota_homebase]]));
     a.append(foto(p, 'xl'), isi);
     const u = mk('article', 'sd-card'); u.append(mk('h3', null, 'Uraian jabatan')); if (uraian(p) !== p.jabatan) u.append(mk('p', 'sd-jab', uraian(p))); u.append(mk('p', 'sd-tugas', p.tugas), mk('p', 'sd-note', 'PMK 154/PMK.01/2021 ' + p.tugas_dasar));
     const g = mk('article', 'sd-card sd-emas'), bt = mk('button', 'sd-btn ghost', 'Cek KGB'); bt.dataset.go = 'kgb'; bt.dataset.v = p.nip;
