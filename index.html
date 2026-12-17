@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612151701">
+<link rel="stylesheet" href="assets/style.css?v=202612170834">
 </head>
 <body>
 <div id="dash-root">
@@ -38,6 +38,7 @@
 <div class="sd-main">
   <div class="sd-cari">
     <input type="search" id="cari-pegawai" class="sd-global" placeholder="Cari nama, NIP, jabatan, atau seksi…" aria-label="Cari pegawai" autocomplete="off">
+    <button class="sd-mode" data-go="malam" aria-pressed="false" aria-label="Mode malam" title="Mode malam"></button>
     <div class="sd-hasil" data-draw="cari-hasil" data-source="pegawai_kgb"></div>
   </div>
 
@@ -103,9 +104,7 @@
     </article>
     <article class="sd-card sd-dark" id="ulang-tahun">
       <h3>Ulang tahun terdekat</h3>
-      <div class="big"><span data-draw="u-hari" data-source="ultah_terdekat" data-field="hari_lagi" data-row="0">—</span> hari lagi</div>
-      <div class="nm" data-draw="u-nama" data-source="ultah_terdekat" data-field="nama" data-row="0">—</div>
-      <div class="dt"><span data-draw="u-tgl" data-source="ultah_terdekat" data-field="tanggal_label" data-row="0">—</span> · <span data-draw="u-unit" data-source="ultah_terdekat" data-field="unit_singkat" data-row="0">—</span></div>
+      <div class="sd-ultah" data-draw="ultah" data-source="ultah_terdekat pegawai_kgb"></div>
     </article>
     <article class="sd-card sd-penuh" id="tren-kgb">
       <h3>KGB 12 bulan ke depan</h3>
@@ -128,13 +127,13 @@
   <h2 class="sd-h2">PPNPN</h2>
   <p class="sd-hint">Pegawai pemerintah non-pegawai negeri, di bawah koordinasi Subbagian Umum. Tidak termasuk dalam jumlah pegawai di dashboard.</p>
   <div class="sd-ppnpn">
-    <figure><img src="assets/foto/ppnpn-darsi.jpg?v=202612151701" alt="" loading="lazy"><figcaption>Darsi</figcaption></figure>
-    <figure><img src="assets/foto/ppnpn-mudahri.jpg?v=202612151701" alt="" loading="lazy"><figcaption>Mudahri</figcaption></figure>
-    <figure><img src="assets/foto/ppnpn-didik.jpg?v=202612151701" alt="" loading="lazy"><figcaption>Didik Yan Adinata</figcaption></figure>
-    <figure><img src="assets/foto/ppnpn-udik.jpg?v=202612151701" alt="" loading="lazy"><figcaption>Udik Siswanto</figcaption></figure>
-    <figure><img src="assets/foto/ppnpn-wijayanti.jpg?v=202612151701" alt="" loading="lazy"><figcaption>Wijayanti</figcaption></figure>
-    <figure><img src="assets/foto/ppnpn-avyana.jpg?v=202612151701" alt="" loading="lazy"><figcaption>Avyana Pradhiny</figcaption></figure>
-    <figure><img src="assets/foto/ppnpn-dwi.jpg?v=202612151701" alt="" loading="lazy"><figcaption>Dwi Puspita Septhiani</figcaption></figure>
+    <figure><img src="assets/foto/ppnpn-darsi.jpg?v=202612170834" alt="" loading="lazy"><figcaption>Darsi</figcaption></figure>
+    <figure><img src="assets/foto/ppnpn-mudahri.jpg?v=202612170834" alt="" loading="lazy"><figcaption>Mudahri</figcaption></figure>
+    <figure><img src="assets/foto/ppnpn-didik.jpg?v=202612170834" alt="" loading="lazy"><figcaption>Didik Yan Adinata</figcaption></figure>
+    <figure><img src="assets/foto/ppnpn-udik.jpg?v=202612170834" alt="" loading="lazy"><figcaption>Udik Siswanto</figcaption></figure>
+    <figure><img src="assets/foto/ppnpn-wijayanti.jpg?v=202612170834" alt="" loading="lazy"><figcaption>Wijayanti</figcaption></figure>
+    <figure><img src="assets/foto/ppnpn-avyana.jpg?v=202612170834" alt="" loading="lazy"><figcaption>Avyana Pradhiny</figcaption></figure>
+    <figure><img src="assets/foto/ppnpn-dwi.jpg?v=202612170834" alt="" loading="lazy"><figcaption>Dwi Puspita Septhiani</figcaption></figure>
   </div>
 </section>
 
@@ -279,6 +278,6 @@
 </div>
 </div>
 </div>
-<script src="assets/app.js?v=202612151701"></script>
+<script src="assets/app.js?v=202612170834"></script>
 </body>
 </html>

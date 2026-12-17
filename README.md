@@ -20,7 +20,7 @@ dashboard-sdm/
 
 | Menu | Isi |
 |------|-----|
-| **Dashboard** | Jumlah pegawai, agenda KGB dan KP, infografis pegawai, grafik KGB 12 bulan, pimpinan. Menu kiri bisa ditutup |
+| **Dashboard** | Jumlah pegawai, agenda KGB dan KP, infografis pegawai, grafik KGB 12 bulan, pimpinan. Menu kiri bisa ditutup, mode malam lewat tombol bulan di samping pencarian |
 | **Struktur Organisasi** | Bagan dengan garis komando; klik kartu untuk profil |
 | **Data Analitik** | Golongan, pendidikan, jabatan, generasi, usia, masa kerja, jenis kelamin, asal daerah, provinsi |
 | **Daftar Pegawai** | Tabel semua pegawai, bisa disaring dan diurutkan |

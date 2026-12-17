@@ -264,9 +264,17 @@ dash.calc('kgb_cek', {
     };
     V.lebar = ''; ukur(); new ResizeObserver(ukur).observe(r);
   });
+  // mode malam: pilihan diingat di browser ini
+  if (V.malam == null) try { V.malam = localStorage.getItem('sdm-malam') === '1'; } catch (e) { V.malam = false; }
+  const malam = () => {
+    each('.sd', (r) => r.classList.toggle('malam', V.malam));
+    each('.sd-mode', (b) => { b.setAttribute('aria-pressed', V.malam); b.title = V.malam ? 'Ubah ke mode terang' : 'Ubah ke mode malam'; });
+  };
+  malam();
   const go = (el) => {
     const g = el.dataset.go, v = el.dataset.v;
     if (g === 'lipat') { V.menu = !V.menu; if (V.lebar === 'lebar') try { localStorage.setItem('sdm-menu', V.menu ? '1' : '0'); } catch (e) { /* tanpa simpan */ } menu(); return; }
+    if (g === 'malam') { V.malam = !V.malam; try { localStorage.setItem('sdm-malam', V.malam ? '1' : '0'); } catch (e) { /* tanpa simpan */ } malam(); return; }
     if (g === 'muat') { if (dash.muat) dash.muat(); return; }
     if (g === 'kpf') { V.kpf = V.kpf === v ? '' : v; dash.draw('kp-chips'); dash.draw('tb-kp'); return; }
     if (g === 'kembali') { const r = V.riwayat.pop(); Object.assign(V, r || { view: 'ringkasan' }); show(); return; }
@@ -315,8 +323,7 @@ dash.calc('kgb_cek', {
   // ---------- angka tunggal ----------
   [['a-kgb','agenda_jumlah','kgb'],['a-kp','agenda_jumlah','kp'],['n-kgb','agenda_jumlah','kgb'],['n-kp','agenda_jumlah','kp'],
    ['k-total','ringkas','total'],['k-laki','ringkas','laki'],['k-perempuan','ringkas','perempuan'],['k-str','ringkas','struktural'],['k-str-p','ringkas','pct_struktural'],
-   ['k-fun','ringkas','fungsional'],['k-pel','ringkas','pelaksana'],['k-pel-p','ringkas','pct_pelaksana'],['g-pct','ringkas','pct_s1'],['age-avg','ringkas','rata_usia'],
-   ['u-hari','ultah_terdekat','hari_lagi'],['u-nama','ultah_terdekat','nama'],['u-tgl','ultah_terdekat','tanggal_label'],['u-unit','ultah_terdekat','unit_singkat']]
+   ['k-fun','ringkas','fungsional'],['k-pel','ringkas','pelaksana'],['k-pel-p','ringkas','pct_pelaksana'],['g-pct','ringkas','pct_s1'],['age-avg','ringkas','rata_usia']]
   .forEach(([name, id, field]) => dash.draw(name, (el) => {
     const d = dash.data(id), r = d.status === 'ok' && d.data[0];
     el.textContent = r && r[field] != null ? (field === 'nama' ? sk(r[field]) : String(r[field])) : '—';
@@ -342,6 +349,57 @@ dash.calc('kgb_cek', {
     if (rows.length > 5) { const li = mk('li', 'sd-lagi', '+ ' + (rows.length - 5) + ' lagi'); li.dataset.go = 'hal'; li.dataset.v = jenis.toLowerCase(); li.tabIndex = 0; el.append(li); }
   };
   dash.draw('ag-kgb', agenda('KGB')); dash.draw('ag-kp', agenda('KP'));
+
+  // ---------- ulang tahun: foto dan ledakan confetti dari dua sudut bawah ----------
+  const WC = ['#e0714f', '#e9b44c', '#5f9c62', '#4fa3b8', '#d9789a', '#8f7cc0'];
+  const ledak = (kanvas) => {
+    if (kanvas.jalan) return;
+    const W = kanvas.clientWidth, H = kanvas.clientHeight, s = Math.min(2, window.devicePixelRatio || 1), x = kanvas.getContext('2d'); if (!W || !H) return;
+    const acak = (a, b) => a + Math.random() * (b - a), diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    kanvas.width = W * s; kanvas.height = H * s; x.scale(s, s);
+    const keping = Array.from({ length: 110 }, (_, i) => {
+      const kiri = i % 2 === 0, sudut = acak(48, 86) * Math.PI / 180, v = H * acak(1.8, 4.9);
+      return { x: kiri ? -4 : W + 4, y: H + 4, vx: Math.cos(sudut) * v * (kiri ? 1 : -1) * Math.min(1.3, W / H), vy: -Math.sin(sudut) * v, tunda: acak(0, .09), w: acak(5, 8), h: acak(7, 13), bentuk: i % 7 === 0 ? 'bulat' : i % 5 === 0 ? 'pita' : 'kertas', c: WC[(i >> 1) % WC.length], r: acak(0, 6.3), vr: acak(-7, 7), f: acak(0, 6.3), vf: acak(6, 13), ayun: acak(14, 42), seret: acak(2.7, 3.5) };
+    });
+    const gerak = (k, dt) => { // tolakan awal cepat, ditahan udara, lalu melayang turun sambil berputar
+      if ((k.tunda -= dt) > 0) return;
+      const t = Math.exp(-k.seret * dt); k.vx *= t; k.vy = k.vy * t + H * 1.25 * dt;
+      k.f += k.vf * dt; k.r += k.vr * t * dt; k.x += (k.vx + Math.sin(k.f * .45) * k.ayun) * dt; k.y += k.vy * dt;
+    };
+    const lukis = () => {
+      x.clearRect(0, 0, W, H);
+      keping.forEach((k) => {
+        if (k.tunda > 0 || k.y > H + 16) return;
+        const p = Math.cos(k.f); x.save(); x.translate(k.x, k.y); x.rotate(k.r); x.scale(1, Math.abs(p) * .9 + .1); x.fillStyle = k.c; x.globalAlpha = p > 0 ? 1 : .72;
+        if (k.bentuk === 'bulat') { x.beginPath(); x.arc(0, 0, k.w / 2, 0, 6.3); x.fill(); }
+        else if (k.bentuk === 'pita') { x.strokeStyle = k.c; x.lineWidth = 2.6; x.lineCap = 'round'; x.beginPath(); x.moveTo(-9, 0); x.bezierCurveTo(-4, -8, 3, 8, 9, 0); x.stroke(); }
+        else x.fillRect(-k.w / 2, -k.h / 2, k.w, k.h);
+        x.restore();
+      });
+    };
+    if (diam) { for (let i = 0; i < 55; i++) keping.forEach((k) => gerak(k, 1 / 60)); lukis(); return; }
+    kanvas.jalan = true; let lalu = 0, umur = 0;
+    const langkah = (kini) => {
+      const dt = Math.min(.04, lalu ? (kini - lalu) / 1000 : 0); lalu = kini; umur += dt;
+      keping.forEach((k) => gerak(k, dt)); lukis();
+      if (kanvas.isConnected && umur < 8 && keping.some((k) => k.y <= H + 16)) requestAnimationFrame(langkah); else { x.clearRect(0, 0, W, H); kanvas.jalan = false; }
+    };
+    requestAnimationFrame(langkah);
+  };
+  dash.draw('ultah', (el) => {
+    if (!ready(el, ['ultah_terdekat', 'pegawai_kgb'])) return;
+    const r = dash.data('ultah_terdekat').data[0], kartu = el.parentElement;
+    if (!r) { el.replaceChildren(mk('div', 'sd-note', 'Tanggal lahir belum tersedia.')); return; }
+    const p = cariP(r.nip) || r; let c = kartu.querySelector('.sd-confetti');
+    orang(el, p); el.tabIndex = 0; el.setAttribute('role', 'button');
+    el.replaceChildren(foto(p, ''), mk('div', 'big', r.hari_lagi ? r.hari_lagi + ' hari lagi' : 'Hari ini!'), mk('div', 'nm', sk(r.nama)), mk('div', 'dt', r.tanggal_label + ' · ' + r.unit_singkat));
+    if (!c) {
+      c = mk('canvas', 'sd-confetti'); c.setAttribute('aria-hidden', 'true'); kartu.append(c);
+      new IntersectionObserver((e) => { c.tampak = e[e.length - 1].isIntersecting; if (c.tampak) ledak(c); }, { threshold: .6 }).observe(kartu);
+      kartu.addEventListener('pointerenter', () => ledak(c));
+    }
+    clearInterval(V.pesta); if (!r.hari_lagi) V.pesta = setInterval(() => { if (c.tampak && !document.hidden) ledak(c); }, 5000);
+  });
 
   const dua = (n) => String(n).padStart(2, '0');
 
